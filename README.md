@@ -4,11 +4,11 @@ A FiveM money printer that prints dirty cash, heats up, can be upgraded, robbed 
 
 [Version française](README.fr.md)
 
-![Render of the printer model with notes falling into its tray](docs/printer.png)
+![Render of the printer model with its screen and its sheet of notes](docs/printer.png)
 
 ![Printer panel with its cash, heat, ink and upgrades](docs/panel.en.png)
 
-A printer is an item you place on the ground. While it runs it fills its tray, uses ink and heats up. If nobody cools it, it smokes, burns, then explodes with the money inside. Notes slide out one by one, the stack grows with the cash, and the lamp turns from green to orange to red. It makes noise, so other players can find it, empty it or destroy it.
+A printer is an item you place on the ground. While it runs it fills its tray, uses ink and heats up. If nobody cools it, it smokes, burns, then explodes with the money inside. A sheet of notes runs over its rollers, gets cut and falls into the tray, where the stack grows with the cash. The screen on the machine shows the same live amount as the menu and turns orange, then red, when it heats up. It makes noise, so other players can find it, empty it or destroy it.
 
 ## Installation
 
@@ -100,7 +100,7 @@ setr ox:locale fr
 
 ## How it is protected
 
-The server computes the cash, heat and ink from the elapsed time. The client only sends the name of an action. For each action the server checks the distance, the player's health, the owner and the items, and limits the rate.
+The server computes the cash, heat and ink from the elapsed time. The client repeats the same calculation, but only to draw the screen, and only sends the name of an action. For each action the server checks the distance, the player's health, the owner and the items, and limits the rate.
 
 ## Tests
 
@@ -108,7 +108,7 @@ The calculations and the server file run outside the game with Lua 5.4:
 
 ```
 $ lua5.4 tests/run.lua
-44 passed, 0 failed
+50 passed, 0 failed
 ```
 
 ## Known limits
@@ -116,7 +116,8 @@ $ lua5.4 tests/run.lua
 * The owner is the `license` identifier, so all the characters of one account share their printers and their limit.
 * Printers can only be used in the default routing bucket. They cannot be placed in instanced interiors.
 * Each game creates its own copy of the object. A printer cannot be pushed or shot.
-* The screen of the printer shows its state, not the amount. The amount is in the panel.
+* Only the four closest printers show a live screen, within 20 metres. The others stay dark.
+* The game of every player receives the content of each printer to draw its screen, so a modified client can read it from far away.
 * Up to one minute of printing can be lost if the server crashes.
 * The explosion is a local effect with damage applied by each client, so a modified client can avoid the damage.
 

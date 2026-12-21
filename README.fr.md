@@ -4,11 +4,11 @@ Une imprimante à billets pour FiveM qui produit de l'argent sale, chauffe, s'am
 
 [English version](README.md)
 
-![Rendu du modèle de l'imprimante, avec des billets qui tombent dans le bac](docs/printer.png)
+![Rendu du modèle de l'imprimante, avec son écran et sa feuille de billets](docs/printer.png)
 
 ![Panneau de l'imprimante avec l'argent, la chaleur, l'encre et les améliorations](docs/panel.fr.png)
 
-L'imprimante est un objet que l'on pose au sol. Quand elle tourne, elle remplit son bac, consomme de l'encre et chauffe. Si personne ne la refroidit, elle fume, brûle, puis explose avec l'argent dedans. Les billets sortent un par un, la pile monte avec l'argent et le voyant passe du vert à l'orange puis au rouge. Elle fait du bruit : les autres joueurs peuvent donc la trouver, la vider ou la détruire.
+L'imprimante est un objet que l'on pose au sol. Quand elle tourne, elle remplit son bac, consomme de l'encre et chauffe. Si personne ne la refroidit, elle fume, brûle, puis explose avec l'argent dedans. Une feuille de billets défile sur ses rouleaux, puis elle est coupée et tombe dans le bac, où la pile monte avec l'argent. L'écran de la machine montre en direct le même montant que le menu et passe à l'orange, puis au rouge, quand elle chauffe. Elle fait du bruit : les autres joueurs peuvent donc la trouver, la vider ou la détruire.
 
 ## Installation
 
@@ -100,7 +100,7 @@ setr ox:locale fr
 
 ## Protection
 
-Le serveur calcule l'argent, la chaleur et l'encre à partir du temps écoulé. Le client envoie seulement le nom d'une action. Pour chaque action, le serveur vérifie la distance, la santé du joueur, le propriétaire et les objets, et limite la fréquence.
+Le serveur calcule l'argent, la chaleur et l'encre à partir du temps écoulé. Le client refait le même calcul, mais seulement pour dessiner l'écran, et n'envoie que le nom d'une action. Pour chaque action, le serveur vérifie la distance, la santé du joueur, le propriétaire et les objets, et limite la fréquence.
 
 ## Tests
 
@@ -108,7 +108,7 @@ Les calculs et le fichier du serveur s'exécutent hors du jeu avec Lua 5.4 :
 
 ```
 $ lua5.4 tests/run.lua
-44 passed, 0 failed
+50 passed, 0 failed
 ```
 
 ## Limites connues
@@ -116,7 +116,8 @@ $ lua5.4 tests/run.lua
 * Le propriétaire est l'identifiant `license` : tous les personnages d'un même compte partagent leurs imprimantes et leur limite.
 * Les imprimantes ne fonctionnent que dans le routing bucket par défaut. Elles ne peuvent pas être posées dans un intérieur instancié.
 * Chaque jeu crée sa propre copie de l'objet. Une imprimante ne peut être ni poussée ni abattue.
-* L'écran de l'imprimante montre son état, pas le montant. Le montant est dans le panneau.
+* Seules les quatre imprimantes les plus proches ont un écran en direct, à moins de 20 mètres. Les autres restent éteintes.
+* Le jeu de chaque joueur reçoit le contenu de toutes les imprimantes pour dessiner leur écran : un client modifié peut donc le lire de loin.
 * Jusqu'à une minute d'impression peut être perdue si le serveur plante.
 * L'explosion est un effet local dont chaque client applique les dégâts : un client modifié peut donc les éviter.
 
