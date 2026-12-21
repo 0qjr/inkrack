@@ -7,6 +7,10 @@ const SCREEN_MARKUP = `
       <div class="level"><div data-level="tray"></div></div>
     </div>
     <div>
+      <p><span data-label="paper"></span><span data-part="paper"></span></p>
+      <div class="level"><div data-level="paper"></div></div>
+    </div>
+    <div>
       <p><span data-label="ink"></span><span data-part="ink"></span></p>
       <div class="level"><div data-level="ink"></div></div>
     </div>
@@ -31,7 +35,10 @@ function chooseStatus(view) {
   if (view.isPrinting) {
     return view.stage === "hot" ? "status_hot" : "status_printing";
   }
-  return view.ink <= 0 ? "status_empty" : "status_full";
+  if (view.paper <= 0) {
+    return "status_no_paper";
+  }
+  return view.ink <= 0 ? "status_no_ink" : "status_full";
 }
 
 function createScreen(root) {
@@ -55,6 +62,7 @@ function createScreen(root) {
     find("part", "cash").textContent = formatMoney(view.cash);
     find("part", "cash").dataset.size = view.cash >= LONG_AMOUNT ? "long" : "normal";
     showLevel("tray", (view.cash / view.capacity) * 100);
+    showLevel("paper", view.paper);
     showLevel("ink", view.ink);
     showLevel("heat", view.heat);
   };

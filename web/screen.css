@@ -51,10 +51,10 @@
 
 .screen-foot {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   padding: 0 20px 20px;
-  font-size: 28px;
+  font-size: 26px;
 }
 
 .screen-foot p {

@@ -36,7 +36,6 @@
   "capacity": "Bac",
   "status_printing": "Impression",
   "status_full": "Bac plein",
-  "status_empty": "Plus d'encre",
   "status_danger": "Surchauffe",
   "refill": "Changer l'encre",
   "cool": "Refroidir",
@@ -50,5 +49,12 @@
   "status_hot": "Chauffe",
   "status_paused": "En veille",
   "take": "Prendre %s",
-  "level": "Niveau"
+  "level": "Niveau",
+  "loaded": "Rouleau de papier installé.",
+  "paper_full": "Le rouleau de papier est encore plein.",
+  "no_paper": "Il vous faut un rouleau de papier.",
+  "paper": "Papier",
+  "status_no_ink": "Plus d'encre",
+  "status_no_paper": "Plus de papier",
+  "load": "Mettre du papier"
 }

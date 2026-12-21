@@ -36,7 +36,6 @@
   "capacity": "Tray",
   "status_printing": "Printing",
   "status_full": "Tray full",
-  "status_empty": "Out of ink",
   "status_danger": "Overheating",
   "refill": "Change ink",
   "cool": "Cool down",
@@ -50,5 +49,12 @@
   "status_hot": "Running hot",
   "status_paused": "On standby",
   "take": "Take %s",
-  "level": "Level"
+  "level": "Level",
+  "loaded": "Paper roll installed.",
+  "paper_full": "The paper roll is still full.",
+  "no_paper": "You need a paper roll.",
+  "paper": "Paper",
+  "status_no_ink": "Out of ink",
+  "status_no_paper": "Out of paper",
+  "load": "Load paper"
 }
