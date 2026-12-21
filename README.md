@@ -6,9 +6,11 @@ A FiveM money printer that prints dirty cash, heats up, can be upgraded, robbed 
 
 ![Render of the printer model with its screen and its sheet of notes](docs/printer.png)
 
-![Printer panel with its cash, heat, ink and upgrades](docs/panel.en.png)
+![The same printer without paper: the spindle is empty and the rollers are bare](docs/printer-empty.png)
 
-A printer is an item you place on the ground. While it runs it fills its tray, uses ink and heats up. If nobody cools it, it smokes, burns, then explodes with the money inside. A sheet of notes runs over its rollers, gets cut and falls into the tray, where the stack grows with the cash. The screen on the machine shows the same live amount as the menu and turns orange, then red, when it heats up. It makes noise, so other players can find it, empty it or destroy it.
+![Printer panel with its cash, paper, ink, heat and upgrades](docs/panel.en.png)
+
+A printer is an item you place on the ground. While it runs it fills its tray, uses paper and ink, and heats up. If nobody cools it, it smokes, burns, then explodes with the money inside. A sheet of notes runs over its rollers, gets cut and falls into the tray, where the stack grows with the cash. The screen on the machine shows the same live amount as the menu and turns orange, then red, when it heats up. The paper roll shrinks in three steps, then disappears when it runs out. It makes noise, so other players can find it, empty it or destroy it.
 
 ## Installation
 
@@ -16,7 +18,7 @@ You need a server with OneSync, a MySQL or MariaDB database, and these resources
 
 1. Put this folder in your `resources` folder and keep the name `inkrack`.
 2. Run `sql/install.sql` in your database.
-3. Copy the three PNG files of `install` to `ox_inventory/web/images`.
+3. Copy the four PNG files of `install` to `ox_inventory/web/images`.
 4. Add these items to `ox_inventory/data/items.lua`:
 
 ```lua
@@ -30,6 +32,11 @@ You need a server with OneSync, a MySQL or MariaDB database, and these resources
     label = 'Ink cartridge',
     weight = 500,
     client = { image = 'printer_ink.png' },
+},
+['printer_paper'] = {
+    label = 'Paper roll',
+    weight = 1000,
+    client = { image = 'printer_paper.png' },
 },
 ['printer_coolant'] = {
     label = 'Printer coolant',
@@ -56,6 +63,7 @@ Give yourself what you need with the ox_inventory command, where `1` is your pla
 /giveitem 1 money_printer 1
 /giveitem 1 printer_coolant 5
 /giveitem 1 printer_ink 5
+/giveitem 1 printer_paper 5
 ```
 
 To sell them, add the items to a shop in `ox_inventory/data/shops.lua`.
@@ -68,11 +76,12 @@ To sell them, add the items to a shop in `ox_inventory/data/shops.lua`.
 | Collect the cash | Anyone nearby, or only the owner if theft is disabled | None |
 | Cool it down | Anyone nearby | One coolant |
 | Change the ink | Anyone nearby | One cartridge |
+| Load paper | Anyone nearby | One roll |
 | Upgrade it | Owner | Cash |
 | Pick it up | Owner, once the tray is empty | None |
 | Smash it | Anyone nearby | Eight seconds |
 
-With the default settings, a new printer earns 40 per minute, explodes after 25 minutes without cooling and uses a cartridge in 40 minutes. Its ink, heat and upgrades stay on the item when you pick it up.
+With the default settings, a new printer earns 40 per minute, explodes after 25 minutes without cooling, uses a paper roll in 31 minutes and a cartridge in 40 minutes. It stops without paper or ink. Its paper, ink, heat and upgrades stay on the item when you pick it up.
 
 A printer only runs while its owner is connected. Printers and their content are saved every minute and when the resource stops.
 
@@ -88,7 +97,7 @@ Everything is in `config.lua`.
 | `allowTheft` | `true` | Lets other players collect the cash |
 | `smashSeconds` | 8 | Time needed to destroy a printer |
 | `distances` | See the file | Placing, using, spacing, display, animation and sound, in metres |
-| `machine` | See the file | Cash, tray, heat and ink rates, per minute |
+| `machine` | See the file | Cash, tray, heat, ink and paper rates, per minute |
 | `upgrades` | Three levels each | Price of each level and its effect |
 | `explosion` | 3 metres, 40 damage | Radius and damage |
 
@@ -100,7 +109,7 @@ setr ox:locale fr
 
 ## How it is protected
 
-The server computes the cash, heat and ink from the elapsed time. The client repeats the same calculation, but only to draw the screen, and only sends the name of an action. For each action the server checks the distance, the player's health, the owner and the items, and limits the rate.
+The server computes the cash, heat, ink and paper from the elapsed time. The client repeats the same calculation, but only to draw the screen, and only sends the name of an action. For each action the server checks the distance, the player's health, the owner and the items, and limits the rate.
 
 ## Tests
 
@@ -108,7 +117,7 @@ The calculations and the server file run outside the game with Lua 5.4:
 
 ```
 $ lua5.4 tests/run.lua
-50 passed, 0 failed
+54 passed, 0 failed
 ```
 
 ## Known limits

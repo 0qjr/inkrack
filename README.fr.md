@@ -6,9 +6,11 @@ Une imprimante à billets pour FiveM qui produit de l'argent sale, chauffe, s'am
 
 ![Rendu du modèle de l'imprimante, avec son écran et sa feuille de billets](docs/printer.png)
 
-![Panneau de l'imprimante avec l'argent, la chaleur, l'encre et les améliorations](docs/panel.fr.png)
+![La même imprimante sans papier : l'axe est vide et les rouleaux sont nus](docs/printer-empty.png)
 
-L'imprimante est un objet que l'on pose au sol. Quand elle tourne, elle remplit son bac, consomme de l'encre et chauffe. Si personne ne la refroidit, elle fume, brûle, puis explose avec l'argent dedans. Une feuille de billets défile sur ses rouleaux, puis elle est coupée et tombe dans le bac, où la pile monte avec l'argent. L'écran de la machine montre en direct le même montant que le menu et passe à l'orange, puis au rouge, quand elle chauffe. Elle fait du bruit : les autres joueurs peuvent donc la trouver, la vider ou la détruire.
+![Panneau de l'imprimante avec l'argent, le papier, l'encre, la chaleur et les améliorations](docs/panel.fr.png)
+
+L'imprimante est un objet que l'on pose au sol. Quand elle tourne, elle remplit son bac, consomme du papier et de l'encre, et chauffe. Si personne ne la refroidit, elle fume, brûle, puis explose avec l'argent dedans. Une feuille de billets défile sur ses rouleaux, puis elle est coupée et tombe dans le bac, où la pile monte avec l'argent. L'écran de la machine montre en direct le même montant que le menu et passe à l'orange, puis au rouge, quand elle chauffe. Le rouleau de papier diminue en trois étapes, puis disparaît quand il est vide. Elle fait du bruit : les autres joueurs peuvent donc la trouver, la vider ou la détruire.
 
 ## Installation
 
@@ -16,7 +18,7 @@ Il faut un serveur avec OneSync, une base MySQL ou MariaDB, et ces ressources : 
 
 1. Placez ce dossier dans `resources` en gardant le nom `inkrack`.
 2. Exécutez `sql/install.sql` dans votre base.
-3. Copiez les trois fichiers PNG de `install` dans `ox_inventory/web/images`.
+3. Copiez les quatre fichiers PNG de `install` dans `ox_inventory/web/images`.
 4. Ajoutez ces objets dans `ox_inventory/data/items.lua` :
 
 ```lua
@@ -30,6 +32,11 @@ Il faut un serveur avec OneSync, une base MySQL ou MariaDB, et ces ressources : 
     label = "Cartouche d'encre",
     weight = 500,
     client = { image = 'printer_ink.png' },
+},
+['printer_paper'] = {
+    label = 'Rouleau de papier',
+    weight = 1000,
+    client = { image = 'printer_paper.png' },
 },
 ['printer_coolant'] = {
     label = 'Liquide de refroidissement',
@@ -56,6 +63,7 @@ Donnez vous le nécessaire avec la commande d'ox_inventory, où `1` est votre id
 /giveitem 1 money_printer 1
 /giveitem 1 printer_coolant 5
 /giveitem 1 printer_ink 5
+/giveitem 1 printer_paper 5
 ```
 
 Pour les vendre, ajoutez les objets à un magasin dans `ox_inventory/data/shops.lua`.
@@ -68,11 +76,12 @@ Pour les vendre, ajoutez les objets à un magasin dans `ox_inventory/data/shops.
 | Récupérer l'argent | Toute personne proche, ou seulement le propriétaire si le vol est désactivé | Aucun |
 | Refroidir | Toute personne proche | Un liquide de refroidissement |
 | Changer l'encre | Toute personne proche | Une cartouche |
+| Mettre du papier | Toute personne proche | Un rouleau |
 | Améliorer | Propriétaire | Argent liquide |
 | Ranger | Propriétaire, une fois le bac vide | Aucun |
 | Détruire | Toute personne proche | Huit secondes |
 
-Avec les réglages par défaut, une imprimante neuve rapporte 40 par minute, explose après 25 minutes sans refroidissement et vide une cartouche en 40 minutes. L'encre, la chaleur et les améliorations restent sur l'objet quand on la range.
+Avec les réglages par défaut, une imprimante neuve rapporte 40 par minute, explose après 25 minutes sans refroidissement, vide un rouleau de papier en 31 minutes et une cartouche en 40 minutes. Sans papier ou sans encre, elle s'arrête. Le papier, l'encre, la chaleur et les améliorations restent sur l'objet quand on la range.
 
 Une imprimante ne tourne que si son propriétaire est connecté. Les imprimantes et leur contenu sont enregistrés chaque minute et à l'arrêt de la ressource.
 
@@ -88,7 +97,7 @@ Tout se règle dans `config.lua`.
 | `allowTheft` | `true` | Permet aux autres joueurs de prendre l'argent |
 | `smashSeconds` | 8 | Durée pour détruire une imprimante |
 | `distances` | Voir le fichier | Pose, utilisation, écart, affichage, animation et son, en mètres |
-| `machine` | Voir le fichier | Argent, bac, chaleur et encre, par minute |
+| `machine` | Voir le fichier | Argent, bac, chaleur, encre et papier, par minute |
 | `upgrades` | Trois niveaux chacune | Prix de chaque niveau et effet |
 | `explosion` | 3 mètres, 40 de dégâts | Rayon et dégâts |
 
@@ -100,7 +109,7 @@ setr ox:locale fr
 
 ## Protection
 
-Le serveur calcule l'argent, la chaleur et l'encre à partir du temps écoulé. Le client refait le même calcul, mais seulement pour dessiner l'écran, et n'envoie que le nom d'une action. Pour chaque action, le serveur vérifie la distance, la santé du joueur, le propriétaire et les objets, et limite la fréquence.
+Le serveur calcule l'argent, la chaleur, l'encre et le papier à partir du temps écoulé. Le client refait le même calcul, mais seulement pour dessiner l'écran, et n'envoie que le nom d'une action. Pour chaque action, le serveur vérifie la distance, la santé du joueur, le propriétaire et les objets, et limite la fréquence.
 
 ## Tests
 
@@ -108,7 +117,7 @@ Les calculs et le fichier du serveur s'exécutent hors du jeu avec Lua 5.4 :
 
 ```
 $ lua5.4 tests/run.lua
-50 passed, 0 failed
+54 passed, 0 failed
 ```
 
 ## Limites connues
