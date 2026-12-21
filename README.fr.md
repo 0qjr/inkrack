@@ -1,0 +1,122 @@
+# inkrack
+
+Une imprimante à billets pour FiveM qui produit de l'argent sale, chauffe, s'améliore, se vole et se détruit.
+
+[English version](README.md)
+
+![Panneau de l'imprimante avec l'argent, la chaleur, l'encre et les améliorations](docs/panel.fr.png)
+
+L'imprimante est un objet que l'on pose au sol. Quand elle tourne, elle remplit son bac, consomme de l'encre et chauffe. Si personne ne la refroidit, elle fume, brûle, puis explose avec l'argent dedans. Elle fait du bruit : les autres joueurs peuvent donc la trouver, la vider ou la détruire.
+
+## Installation
+
+Il faut un serveur avec OneSync, une base MySQL ou MariaDB, et ces ressources : [ox_lib](https://github.com/overextended/ox), [oxmysql](https://github.com/overextended/oxmysql), [ox_target](https://github.com/overextended/ox_target) et [ox_inventory](https://github.com/overextended/ox_inventory). Aucun framework n'est appelé directement : l'argent est géré sous forme d'objets.
+
+1. Placez ce dossier dans `resources` en gardant le nom `inkrack`.
+2. Exécutez `sql/install.sql` dans votre base.
+3. Copiez les trois fichiers PNG de `install` dans `ox_inventory/web/images`.
+4. Ajoutez ces objets dans `ox_inventory/data/items.lua` :
+
+```lua
+['money_printer'] = {
+    label = 'Imprimante à billets',
+    weight = 8000,
+    stack = false,
+    client = { image = 'money_printer.png', export = 'inkrack.usePrinter' },
+},
+['printer_ink'] = {
+    label = "Cartouche d'encre",
+    weight = 500,
+    client = { image = 'printer_ink.png' },
+},
+['printer_coolant'] = {
+    label = 'Liquide de refroidissement',
+    weight = 700,
+    client = { image = 'printer_coolant.png' },
+},
+```
+
+5. Démarrez la ressource après ses dépendances dans `server.cfg` :
+
+```cfg
+ensure oxmysql
+ensure ox_lib
+ensure ox_target
+ensure ox_inventory
+ensure inkrack
+```
+
+## Utilisation
+
+Donnez vous le nécessaire avec la commande d'ox_inventory, où `1` est votre identifiant de joueur :
+
+```
+/giveitem 1 money_printer 1
+/giveitem 1 printer_coolant 5
+/giveitem 1 printer_ink 5
+```
+
+Pour les vendre, ajoutez les objets à un magasin dans `ox_inventory/data/shops.lua`.
+
+1. Utilisez l'imprimante depuis l'inventaire, visez un endroit plat, tournez la avec la molette et appuyez sur `E`.
+2. Ciblez l'imprimante pour ouvrir son panneau ou pour la détruire.
+
+| Action | Qui peut la faire | Coût |
+|---|---|---|
+| Récupérer l'argent | Toute personne proche, ou seulement le propriétaire si le vol est désactivé | Aucun |
+| Refroidir | Toute personne proche | Un liquide de refroidissement |
+| Changer l'encre | Toute personne proche | Une cartouche |
+| Améliorer | Propriétaire | Argent liquide |
+| Ranger | Propriétaire, une fois le bac vide | Aucun |
+| Détruire | Toute personne proche | Huit secondes |
+
+Avec les réglages par défaut, une imprimante neuve rapporte 40 par minute, explose après 25 minutes sans refroidissement et vide une cartouche en 40 minutes. L'encre, la chaleur et les améliorations restent sur l'objet quand on la range.
+
+Une imprimante ne tourne que si son propriétaire est connecté. Les imprimantes et leur contenu sont enregistrés chaque minute et à l'arrêt de la ressource.
+
+## Configuration
+
+Tout se règle dans `config.lua`.
+
+| Réglage | Défaut | Rôle |
+|---|---|---|
+| `model` | `prop_printer_01` | Objet posé au sol |
+| `items` | Voir le fichier | Noms des objets, gain et paiement |
+| `printersPerPlayer` | 2 | Nombre d'imprimantes par joueur |
+| `allowTheft` | `true` | Permet aux autres joueurs de prendre l'argent |
+| `smashSeconds` | 8 | Durée pour détruire une imprimante |
+| `distances` | Voir le fichier | Pose, utilisation, écart, affichage et son, en mètres |
+| `machine` | Voir le fichier | Argent, bac, chaleur et encre, par minute |
+| `upgrades` | Trois niveaux chacune | Prix de chaque niveau et effet |
+| `explosion` | 3 mètres, 40 de dégâts | Rayon et dégâts |
+
+La langue suit celle d'ox_lib. Le français et l'anglais sont inclus :
+
+```cfg
+setr ox:locale fr
+```
+
+## Protection
+
+Le serveur calcule l'argent, la chaleur et l'encre à partir du temps écoulé. Le client envoie seulement le nom d'une action. Pour chaque action, le serveur vérifie la distance, la santé du joueur, le propriétaire et les objets, et limite la fréquence.
+
+## Tests
+
+Les calculs et le fichier du serveur s'exécutent hors du jeu avec Lua 5.4 :
+
+```
+$ lua5.4 tests/run.lua
+37 passed, 0 failed
+```
+
+## Limites connues
+
+* Le propriétaire est l'identifiant `license` : tous les personnages d'un même compte partagent leurs imprimantes et leur limite.
+* Les imprimantes ne fonctionnent que dans le routing bucket par défaut. Elles ne peuvent pas être posées dans un intérieur instancié.
+* Chaque jeu crée sa propre copie de l'objet. Une imprimante ne peut être ni poussée ni abattue.
+* Jusqu'à une minute d'impression peut être perdue si le serveur plante.
+* L'explosion est un effet local dont chaque client applique les dégâts : un client modifié peut donc les éviter.
+
+## Licence
+
+[MIT](LICENSE)
