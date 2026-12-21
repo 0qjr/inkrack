@@ -1,6 +1,6 @@
 package.path = './?.lua;' .. package.path
 
-local SUITES = { 'machine_test', 'actions_test', 'placement_test' }
+local SUITES = { 'machine_test', 'actions_test', 'placement_test', 'server_test' }
 local passed, failed = 0, 0
 
 for _, suite in ipairs(SUITES) do
