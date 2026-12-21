@@ -1,0 +1,277 @@
+:root {
+  --plate: #23272b;
+  --plate-edge: #3b4248;
+  --plate-low: #191c1f;
+  --ink: #eceae2;
+  --ink-secondary: #a9b0b4;
+  --screen: #b7c9a0;
+  --screen-ink: #1d2a17;
+  --screen-ghost: #9fb287;
+  --hot: #ff6a3d;
+  --warm: #f2b43c;
+  --cold: #6fb7d6;
+  --cartridge: #d2549a;
+  --display: "Bahnschrift", "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+  --digits: "Consolas", "Cascadia Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  background: transparent;
+}
+
+body {
+  display: grid;
+  place-items: center end;
+  padding-right: 9vw;
+  color: var(--ink);
+  font: 16px/1.4 var(--display);
+  user-select: none;
+}
+
+.machine {
+  display: grid;
+  gap: 16px;
+  width: 400px;
+  padding: 18px;
+  border: 1px solid var(--plate-edge);
+  border-radius: 14px 14px 6px 6px;
+  background: var(--plate);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 45%);
+}
+
+.top,
+.gauge p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lamp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.lamp::before {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--lamp, var(--ink-secondary));
+  content: "";
+}
+
+.lamp[data-state="status_printing"] {
+  --lamp: #86d36b;
+}
+
+.lamp[data-state="status_danger"] {
+  --lamp: var(--hot);
+}
+
+.lamp[data-state="status_danger"]::before {
+  animation: blink 0.6s steps(2, jump-none) infinite;
+}
+
+.screen {
+  padding: 16px 18px;
+  border: 3px solid var(--plate-low);
+  border-radius: 8px;
+  background: var(--screen);
+  color: var(--screen-ink);
+  font-family: var(--digits);
+}
+
+.amount {
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rate {
+  font-size: 15px;
+}
+
+.tray {
+  height: 18px;
+  margin-block: 12px 6px;
+  border: 2px solid var(--screen-ink);
+  background: var(--screen-ghost);
+}
+
+.tray div {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--screen-ink) 0 7px, transparent 7px 10px);
+}
+
+.gauges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.gauge output {
+  font-family: var(--digits);
+}
+
+.bar {
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 5px;
+  background: var(--plate-low);
+  overflow: hidden;
+}
+
+.bar div,
+.tray div {
+  width: 0;
+  transition: width 0.4s linear;
+}
+
+.bar div {
+  height: 100%;
+}
+
+.bar-heat div {
+  background: var(--cold);
+}
+
+.bar-heat[data-level="warm"] div {
+  background: var(--warm);
+}
+
+.bar-heat[data-level="hot"] div {
+  background: var(--hot);
+}
+
+.bar-ink div {
+  background: var(--cartridge);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+button {
+  padding: 10px 14px;
+  border: 1px solid var(--plate-edge);
+  border-radius: 6px;
+  background: var(--plate-low);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--ink-secondary);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--screen);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  color: var(--ink-secondary);
+  cursor: default;
+}
+
+.main {
+  grid-column: 1 / -1;
+  border-color: var(--screen);
+  background: var(--screen);
+  color: var(--screen-ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.main:disabled {
+  border-color: var(--plate-edge);
+  background: var(--plate-low);
+}
+
+.quiet {
+  justify-self: start;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--ink-secondary);
+}
+
+.upgrades {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--plate-edge);
+}
+
+h2 {
+  font-size: 16px;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 1fr auto 92px;
+  align-items: center;
+  gap: 14px;
+  padding-block: 5px;
+}
+
+li button {
+  padding: 5px 8px;
+  font-family: var(--digits);
+  font-size: 15px;
+}
+
+.pips {
+  display: flex;
+  gap: 4px;
+}
+
+.pips span {
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--plate-low);
+}
+
+.pips .filled {
+  background: var(--screen);
+}
+
+@keyframes blink {
+  to {
+    opacity: 0.2;
+  }
+}
+
+@media (max-height: 760px) {
+  .machine {
+    zoom: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp::before {
+    animation: none !important;
+  }
+}
