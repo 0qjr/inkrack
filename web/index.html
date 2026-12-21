@@ -3,45 +3,28 @@
 <head>
   <meta charset="utf-8">
   <title>inkrack</title>
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="screen.css">
   <link rel="stylesheet" href="style.css">
+  <script src="screen.js" defer></script>
+  <script src="sound.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <main id="panel" class="machine" hidden>
-    <header class="top">
-      <p class="lamp" id="status" role="status"></p>
-      <button type="button" class="quiet" data-close data-text="close"></button>
-    </header>
-
-    <section class="screen">
-      <p class="amount" id="amount"></p>
-      <p class="rate"><span id="rate"></span> <span data-text="per_minute"></span></p>
-      <div class="tray"><div id="tray"></div></div>
-      <p class="rate"><span data-text="capacity"></span> <span id="capacity"></span></p>
-    </section>
-
-    <section class="gauges">
-      <div class="gauge">
-        <p><span data-text="heat"></span><output id="heat"></output></p>
-        <div class="bar bar-heat"><div id="heat-bar"></div></div>
-      </div>
-      <div class="gauge">
-        <p><span data-text="ink"></span><output id="ink"></output></p>
-        <div class="bar bar-ink"><div id="ink-bar"></div></div>
-      </div>
-    </section>
-
-    <section class="actions">
-      <button type="button" class="main" data-act="collect" data-text="collect"></button>
+  <main id="panel" class="monitor" hidden>
+    <div id="screen"></div>
+    <div class="keys">
+      <button type="button" class="key-main" id="take" data-act="collect"></button>
       <button type="button" data-act="cool" data-text="cool"></button>
       <button type="button" data-act="refill" data-text="refill"></button>
-    </section>
-
-    <section class="upgrades" id="owner">
-      <h2 data-text="upgrades"></h2>
-      <ul id="upgrades"></ul>
-      <button type="button" class="quiet" data-act="pickup" data-text="pickup"></button>
-    </section>
+    </div>
+    <table id="upgrades">
+      <tbody></tbody>
+    </table>
+    <div class="foot">
+      <button type="button" id="pickup" data-act="pickup" data-text="pickup"></button>
+      <button type="button" id="close" data-text="close"></button>
+    </div>
   </main>
 </body>
 </html>

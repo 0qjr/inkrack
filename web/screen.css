@@ -1,0 +1,91 @@
+.screen {
+  --base: #0b4fa8;
+  --well: #083a7d;
+  --ink: #ffffff;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 640px;
+  height: 360px;
+  background: var(--base);
+  color: var(--ink);
+  font-family: "Bahnschrift", "DIN Alternate", "Roboto Condensed", sans-serif;
+  font-stretch: 75%;
+}
+
+.screen[data-state="idle"] {
+  --base: #3a4148;
+  --well: #272c31;
+}
+
+.screen[data-state="hot"] {
+  --base: #a85200;
+  --well: #743800;
+}
+
+.screen[data-state="critical"] {
+  --base: #b3140c;
+  --well: #780b06;
+}
+
+.screen-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 20px;
+  background: var(--well);
+  font-size: 32px;
+}
+
+.screen-cash {
+  display: flex;
+  align-items: center;
+  padding-inline: 20px;
+  font-size: 150px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.screen-cash[data-size="long"] {
+  font-size: 118px;
+}
+
+.screen-foot {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 0 20px 20px;
+  font-size: 28px;
+}
+
+.screen-foot p {
+  display: flex;
+  justify-content: space-between;
+}
+
+.level {
+  height: 30px;
+  background: var(--well);
+}
+
+.level div {
+  width: 0;
+  height: 100%;
+  background: var(--ink);
+}
+
+.screen[data-state="critical"] .screen-head {
+  animation: alarm 0.8s steps(1) infinite;
+}
+
+@keyframes alarm {
+  50% {
+    background: #ffffff;
+    color: #b3140c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen[data-state="critical"] .screen-head {
+    animation: none;
+  }
+}

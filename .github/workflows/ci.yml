@@ -17,4 +17,4 @@ jobs:
       - run: sudo apt-get install --yes lua5.4 lua-check
       - run: luacheck .
       - run: lua5.4 tests/run.lua
-      - run: node --check web/app.js
+      - run: for file in web/*.js; do node --check "$file"; done
