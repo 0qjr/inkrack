@@ -4,9 +4,11 @@ Une imprimante à billets pour FiveM qui produit de l'argent sale, chauffe, s'am
 
 [English version](README.md)
 
+![Rendu du modèle de l'imprimante, avec des billets qui tombent dans le bac](docs/printer.png)
+
 ![Panneau de l'imprimante avec l'argent, la chaleur, l'encre et les améliorations](docs/panel.fr.png)
 
-L'imprimante est un objet que l'on pose au sol. Quand elle tourne, elle remplit son bac, consomme de l'encre et chauffe. Si personne ne la refroidit, elle fume, brûle, puis explose avec l'argent dedans. Elle fait du bruit : les autres joueurs peuvent donc la trouver, la vider ou la détruire.
+L'imprimante est un objet que l'on pose au sol. Quand elle tourne, elle remplit son bac, consomme de l'encre et chauffe. Si personne ne la refroidit, elle fume, brûle, puis explose avec l'argent dedans. Les billets sortent un par un, la pile monte avec l'argent et le voyant passe du vert à l'orange puis au rouge. Elle fait du bruit : les autres joueurs peuvent donc la trouver, la vider ou la détruire.
 
 ## Installation
 
@@ -80,12 +82,12 @@ Tout se règle dans `config.lua`.
 
 | Réglage | Défaut | Rôle |
 |---|---|---|
-| `model` | `prop_printer_01` | Objet posé au sol |
+| `model` | `inkrack_printer` | Objet posé au sol. Les pièces mobiles n'apparaissent que sur le modèle fourni |
 | `items` | Voir le fichier | Noms des objets, gain et paiement |
 | `printersPerPlayer` | 2 | Nombre d'imprimantes par joueur |
 | `allowTheft` | `true` | Permet aux autres joueurs de prendre l'argent |
 | `smashSeconds` | 8 | Durée pour détruire une imprimante |
-| `distances` | Voir le fichier | Pose, utilisation, écart, affichage et son, en mètres |
+| `distances` | Voir le fichier | Pose, utilisation, écart, affichage, animation et son, en mètres |
 | `machine` | Voir le fichier | Argent, bac, chaleur et encre, par minute |
 | `upgrades` | Trois niveaux chacune | Prix de chaque niveau et effet |
 | `explosion` | 3 mètres, 40 de dégâts | Rayon et dégâts |
@@ -106,7 +108,7 @@ Les calculs et le fichier du serveur s'exécutent hors du jeu avec Lua 5.4 :
 
 ```
 $ lua5.4 tests/run.lua
-37 passed, 0 failed
+44 passed, 0 failed
 ```
 
 ## Limites connues
@@ -114,6 +116,7 @@ $ lua5.4 tests/run.lua
 * Le propriétaire est l'identifiant `license` : tous les personnages d'un même compte partagent leurs imprimantes et leur limite.
 * Les imprimantes ne fonctionnent que dans le routing bucket par défaut. Elles ne peuvent pas être posées dans un intérieur instancié.
 * Chaque jeu crée sa propre copie de l'objet. Une imprimante ne peut être ni poussée ni abattue.
+* L'écran de l'imprimante montre son état, pas le montant. Le montant est dans le panneau.
 * Jusqu'à une minute d'impression peut être perdue si le serveur plante.
 * L'explosion est un effet local dont chaque client applique les dégâts : un client modifié peut donc les éviter.
 
