@@ -45,6 +45,12 @@ function tests.every_message_used_exists()
     for key in readFile('web/index.html'):gmatch('data%-text="([%w_]+)"') do
         assert(messages[key], key)
     end
+    for key in readFile('client/display.lua'):gmatch("'(status_%a+)'") do
+        assert(messages[key], key)
+    end
+    for key in readFile('web/screen.js'):gmatch('"(status_%a+)"') do
+        assert(messages[key], key)
+    end
 end
 
 return tests

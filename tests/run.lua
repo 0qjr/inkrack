@@ -1,7 +1,8 @@
 package.path = './?.lua;' .. package.path
 
 local SUITES = {
-    'machine_test', 'actions_test', 'placement_test', 'locales_test', 'motion_test', 'server_test',
+    'machine_test', 'actions_test', 'placement_test', 'locales_test', 'motion_test', 'mirror_test',
+    'server_test',
 }
 local passed, failed = 0, 0
 

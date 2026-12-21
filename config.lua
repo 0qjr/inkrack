@@ -13,9 +13,9 @@ return {
     distances = {
         place = 4.0,
         use = 2.5,
-        spacing = 1.0,
+        spacing = 1.3,
         visible = 60.0,
-        animated = 30.0,
+        animated = 20.0,
         sound = 15.0,
     },
     machine = {

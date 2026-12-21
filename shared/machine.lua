@@ -3,7 +3,6 @@ local machine = {}
 local MAXIMUM_LEVEL = 100
 local HOT_LEVEL = 60
 local CRITICAL_LEVEL = 85
-local FILL_STEPS = 10
 
 local function clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
@@ -95,11 +94,6 @@ function machine.getStage(state, config)
         return 'hot'
     end
     return machine.isPrinting(state, config) and 'running' or 'idle'
-end
-
-function machine.getFill(state, config)
-    local share = state.cash / machine.describe(state, config).capacity
-    return clamp(math.ceil(share * FILL_STEPS) / FILL_STEPS, 0, 1)
 end
 
 function machine.pack(state)

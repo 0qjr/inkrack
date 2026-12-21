@@ -1,29 +1,30 @@
 local motion = require 'client.motion'
 
 local BUNDLED_MODEL = 'inkrack_printer'
-local WHEELS = {
-    { model = 'inkrack_drum', offset = { x = 0, y = -0.085, z = 0.282 }, degrees = -240 },
-    { model = 'inkrack_gear', offset = { x = 0.31, y = -0.105, z = 0.183 }, degrees = 310 },
-    { model = 'inkrack_gear', offset = { x = 0.31, y = 0.0137, z = 0.3175 }, degrees = 310 },
-    { model = 'inkrack_fan', offset = { x = 0, y = 0.055, z = 0.243 }, degrees = 1440 },
-}
-local STATUS_MODELS = {
-    running = 'inkrack_status_running',
-    hot = 'inkrack_status_hot',
-    critical = 'inkrack_status_critical',
-}
-local LIGHTS = {
-    running = { 56, 224, 60 },
-    hot = { 255, 138, 18 },
-    critical = { 255, 28, 16 },
-}
-local LAMP = { x = -0.265, y = -0.055, z = 0.43 }
-local LIGHT_RANGE = 0.8
-local LIGHT_INTENSITY = 1.5
-local NOTE_MODEL = 'inkrack_note'
-local STACK_MODEL = 'inkrack_stack'
-local NOTE_COUNT = 2
 local ORIGIN = { x = 0, y = 0, z = 0 }
+local SHEETS = {
+    { model = 'inkrack_sheet_1', direction = { x = 0.999, z = 0.0442 } },
+    { model = 'inkrack_sheet_2', direction = { x = 0.2594, z = -0.9658 } },
+    { model = 'inkrack_sheet_3', direction = { x = 0.3371, z = 0.9415 } },
+    { model = 'inkrack_sheet_4', direction = { x = 0, z = -1 } },
+}
+local SHEET_SUFFIXES = { 'a', 'b', 'c', 'd' }
+local ROLLERS = {
+    { model = 'inkrack_roller_1', offset = { x = 0.02, y = 0, z = 0.47 }, billsPerTurn = 5, sense = 1 },
+    { model = 'inkrack_roller_2', offset = { x = 0.14, y = 0, z = 0.315 }, billsPerTurn = 4, sense = -1 },
+    { model = 'inkrack_roller_3', offset = { x = 0.285, y = 0, z = 0.52 }, billsPerTurn = 4, sense = 1 },
+}
+local FAN = { model = 'inkrack_fan', offset = { x = 0, y = 0.04, z = 0.36 }, degreesPerBill = 720 }
+local STACK_MODEL = 'inkrack_stack'
+local ROW_MODEL = 'inkrack_row'
+local ROW_COUNT = 2
+local SCREEN_LIGHT = { x = -0.245, y = -0.47, z = 0.5, range = 0.9, intensity = 0.8 }
+local LIGHT_COLORS = {
+    idle = { 120, 135, 150 },
+    running = { 40, 110, 255 },
+    hot = { 255, 130, 20 },
+    critical = { 255, 30, 20 },
+}
 
 Parts = {}
 
@@ -38,33 +39,74 @@ local function create(model, position, offset)
     return object
 end
 
-local function move(object, position, offset, pitch)
+local function move(object, position, offset, pitch, roll)
     local coords = motion.toWorld(position, offset)
     SetEntityCoordsNoOffset(object, coords.x, coords.y, coords.z, false, false, false)
-    SetEntityRotation(object, pitch, 0.0, position.heading, 2, false)
+    SetEntityRotation(object, pitch, roll, position.heading, 2, false)
 end
 
 local function createAll(position)
-    local parts = { wheels = {}, notes = {}, statuses = {} }
-    for index, wheel in ipairs(WHEELS) do
-        parts.wheels[index] = create(wheel.model, position, wheel.offset)
+    local parts = { sheets = {}, rollers = {}, rows = {} }
+    for index, sheet in ipairs(SHEETS) do
+        parts.sheets[index] = {}
+        for variant, suffix in ipairs(SHEET_SUFFIXES) do
+            parts.sheets[index][variant] = create(sheet.model .. suffix, position, ORIGIN)
+        end
     end
-    for index = 1, NOTE_COUNT do
-        parts.notes[index] = create(NOTE_MODEL, position, motion.placeNote(0, 0))
+    for index, roller in ipairs(ROLLERS) do
+        parts.rollers[index] = create(roller.model, position, roller.offset)
     end
-    for stage, model in pairs(STATUS_MODELS) do
-        parts.statuses[stage] = create(model, position, ORIGIN)
+    for index = 1, ROW_COUNT do
+        parts.rows[index] = create(ROW_MODEL, position, motion.placeRow(0, 0))
     end
+    parts.fan = create(FAN.model, position, FAN.offset)
     parts.stack = create(STACK_MODEL, position, motion.placeStack(0))
     return parts
 end
 
 local function deleteAll(parts)
-    for _, group in ipairs({ parts.wheels, parts.notes, parts.statuses, { parts.stack } }) do
-        for _, object in pairs(group) do
+    for _, variants in ipairs(parts.sheets) do
+        for _, object in ipairs(variants) do
             DeleteEntity(object)
         end
     end
+    for _, group in ipairs({ parts.rollers, parts.rows, { parts.fan, parts.stack } }) do
+        for _, object in ipairs(group) do
+            DeleteEntity(object)
+        end
+    end
+end
+
+local function moveSheets(parts, position, phase)
+    for index, sheet in ipairs(SHEETS) do
+        local shown, offset = motion.placeSheet(phase, sheet.direction)
+        for variant, object in ipairs(parts.sheets[index]) do
+            SetEntityVisible(object, variant == shown, false)
+        end
+        move(parts.sheets[index][shown], position, offset, 0.0, 0.0)
+    end
+end
+
+local function moveMachine(parts, position, phase, fill)
+    moveSheets(parts, position, phase)
+    for index, roller in ipairs(ROLLERS) do
+        local angle = roller.sense * motion.turnRoller(phase, roller.billsPerTurn)
+        move(parts.rollers[index], position, roller.offset, 0.0, angle)
+    end
+    for index, row in ipairs(parts.rows) do
+        local spot = motion.placeRow(phase + index, fill)
+        move(row, position, spot, 0.0, spot.roll)
+    end
+    move(parts.fan, position, FAN.offset, phase * FAN.degreesPerBill % 360, 0.0)
+end
+
+local function shine(position, stage)
+    local color = LIGHT_COLORS[stage]
+    local coords = motion.toWorld(position, SCREEN_LIGHT)
+    DrawLightWithRange(
+        coords.x, coords.y, coords.z, color[1], color[2], color[3],
+        SCREEN_LIGHT.range, SCREEN_LIGHT.intensity
+    )
 end
 
 local function hide(printer)
@@ -83,47 +125,32 @@ local function show(printer)
         return
     end
     printer.parts = parts
-    Parts.refresh(printer)
-end
-
-local function shine(printer)
-    local color = LIGHTS[printer.stage]
-    local coords = motion.toWorld(printer.position, LAMP)
-    DrawLightWithRange(
-        coords.x, coords.y, coords.z, color[1], color[2], color[3], LIGHT_RANGE, LIGHT_INTENSITY
-    )
+    moveMachine(parts, printer.position, printer.phase or 0, 0)
 end
 
 local function animate(printer)
-    local parts = printer.parts
-    if not parts or printer.stage == 'idle' then
+    local parts, view = printer.parts, printer.view
+    if not parts or not view then
         return
     end
-    local phase = motion.advance(printer.phase or 0, GetFrameTime(), printer.pace)
-    printer.phase = phase
-    for index, wheel in ipairs(WHEELS) do
-        move(parts.wheels[index], printer.position, wheel.offset, phase * wheel.degrees % 360)
+    Display.draw(printer)
+    shine(printer.position, view.stage)
+    if view.isPrinting then
+        printer.phase = motion.advance(printer.phase or 0, GetFrameTime(), view.pace)
+        moveMachine(parts, printer.position, printer.phase, view.fill)
     end
-    for index, note in ipairs(parts.notes) do
-        local spot = motion.placeNote(phase + index / NOTE_COUNT, printer.fill)
-        move(note, printer.position, spot, spot.pitch)
-    end
-    shine(printer)
 end
 
 function Parts.refresh(printer)
-    local parts = printer.parts
+    local parts, view = printer.parts, printer.view
     if not parts then
         return
     end
-    for _, note in ipairs(parts.notes) do
-        SetEntityVisible(note, printer.stage ~= 'idle', false)
+    for _, row in ipairs(parts.rows) do
+        SetEntityVisible(row, view.isPrinting, false)
     end
-    for stage, object in pairs(parts.statuses) do
-        SetEntityVisible(object, stage == printer.stage, false)
-    end
-    SetEntityVisible(parts.stack, printer.fill > 0, false)
-    move(parts.stack, printer.position, motion.placeStack(printer.fill), 0.0)
+    SetEntityVisible(parts.stack, view.cash > 0, false)
+    move(parts.stack, printer.position, motion.placeStack(view.fill), 0.0, 0.0)
 end
 
 function Parts.attach(printer, config)

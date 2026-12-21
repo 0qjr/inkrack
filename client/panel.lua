@@ -1,11 +1,9 @@
-local REFRESH_MILLISECONDS = 1500
+local CLOSING_MARGIN = 1.0
+
+local config = require 'config'
 
 Panel = {}
 local openedId = nil
-
-local function show(view)
-    SendNUIMessage({ action = 'show', view = view })
-end
 
 function Panel.close()
     if not openedId then
@@ -22,32 +20,34 @@ function Panel.closeIfOpenedOn(id)
     end
 end
 
-local function refreshWhileOpened(id)
-    while openedId == id do
-        Wait(REFRESH_MILLISECONDS)
-        if openedId ~= id then
-            return
-        end
-        local view = lib.callback.await('inkrack:view', false, id)
-        if not view then
-            Panel.closeIfOpenedOn(id)
-        elseif openedId == id then
-            show(view)
-        end
-    end
+local function isInReach(position)
+    local distance = #(GetEntityCoords(cache.ped) - vec3(position.x, position.y, position.z))
+    return distance <= config.distances.use + CLOSING_MARGIN and not IsEntityDead(cache.ped)
 end
 
-function Panel.open(id)
-    local view = lib.callback.await('inkrack:view', false, id)
-    if not view or openedId then
+function Panel.show(printer)
+    if openedId ~= printer.id then
+        return
+    elseif not isInReach(printer.position) then
+        Panel.close()
         return
     end
-    openedId = id
-    SendNUIMessage({ action = 'open', view = view, texts = lib.getLocales() })
+    SendNUIMessage({ action = 'show', view = printer.view })
+end
+
+function Panel.open(printer)
+    if openedId or not printer or not printer.view then
+        return
+    end
+    local access = lib.callback.await('inkrack:view', false, printer.id)
+    if not access or openedId or not printer.view then
+        return
+    end
+    openedId = printer.id
+    SendNUIMessage({
+        action = 'open', view = printer.view, isOwner = access.isOwner, texts = lib.getLocales(),
+    })
     SetNuiFocus(true, true)
-    CreateThread(function()
-        refreshWhileOpened(id)
-    end)
 end
 
 RegisterNUICallback('close', function(_, respond)
@@ -58,11 +58,7 @@ end)
 RegisterNUICallback('act', function(data, respond)
     local id = openedId
     respond({})
-    if not id then
-        return
-    end
-    local view = lib.callback.await('inkrack:act', false, id, data.name, data.argument)
-    if view and openedId == id then
-        show(view)
+    if id then
+        lib.callback.await('inkrack:act', false, id, data.name, data.argument)
     end
 end)

@@ -69,42 +69,18 @@ local function isTooFast(source)
 end
 
 local function describePublic(printer)
-    local rates = machine.describe(printer.state, config)
+    local state = printer.state
     return {
         id = printer.id,
         position = printer.position,
-        stage = printer.stage,
-        fill = machine.getFill(printer.state, config),
-        pace = rates.cashPerMinute / config.machine.cashPerMinute,
-        soundDistance = rates.soundDistance,
-    }
-end
-
-local function describeUpgrades(state)
-    local described = {}
-    for name, upgrade in pairs(config.upgrades) do
-        local level = state.upgrades[name]
-        described[name] = {
-            level = level,
-            maximum = #upgrade.prices,
-            price = upgrade.prices[level + 1],
-        }
-    end
-    return described
-end
-
-local function describePrivate(printer, source)
-    local state = printer.state
-    local rates = machine.describe(state, config)
-    return {
-        cash = math.floor(state.cash),
-        capacity = rates.capacity,
-        cashPerMinute = math.floor(rates.cashPerMinute + 0.5),
-        heat = state.heat,
-        ink = state.ink,
-        isPrinting = machine.isPrinting(state, config),
-        isOwner = connectedOwners[source] == printer.owner,
-        upgrades = describeUpgrades(state),
+        age = os.time() - state.updatedAt,
+        state = {
+            cash = state.cash,
+            heat = state.heat,
+            ink = state.ink,
+            isPaused = state.isPaused,
+            upgrades = state.upgrades,
+        },
     }
 end
 
@@ -118,16 +94,14 @@ local function broadcastChange(printer)
     TriggerClientEvent('inkrack:changed', -1, describePublic(printer))
 end
 
-local function updateAppearance(printer)
+local function updateStage(printer)
     local stage = machine.getStage(printer.state, config)
-    local fill = machine.getFill(printer.state, config)
-    local isNewStage = stage ~= printer.stage
-    if not isNewStage and fill == printer.fill then
+    if stage == printer.stage then
         return
     end
-    printer.stage, printer.fill = stage, fill
+    printer.stage = stage
     broadcastChange(printer)
-    if isNewStage and stage == 'critical' then
+    if stage == 'critical' then
         notifyOwner(printer, 'overheating', 'warning')
     end
 end
@@ -138,7 +112,7 @@ local function advancePrinter(printer)
         notifyOwner(printer, 'exploded', 'error')
         return false
     end
-    updateAppearance(printer)
+    updateStage(printer)
     return true
 end
 
@@ -148,7 +122,8 @@ local function setPaused(owner, isPaused)
         if printer.owner == owner and printer.state.isPaused ~= isPaused then
             if advancePrinter(printer) then
                 printer.state.isPaused = isPaused
-                updateAppearance(printer)
+                printer.stage = machine.getStage(printer.state, config)
+                broadcastChange(printer)
                 changed[#changed + 1] = printer
             end
         end
@@ -202,10 +177,8 @@ local function perform(printer, actor, name, argument)
     local isDone, message, amount = actions[name](printer.state, actor, config, argument)
     if isDone then
         store.save({ printer })
-        updateAppearance(printer)
-        if name == 'upgrade' then
-            broadcastChange(printer)
-        end
+        printer.stage = machine.getStage(printer.state, config)
+        broadcastChange(printer)
     end
     return isDone, message, amount
 end
@@ -239,19 +212,19 @@ lib.callback.register('inkrack:view', function(source, id)
     if not printer or not advancePrinter(printer) then
         return nil
     end
-    return describePrivate(printer, source)
+    return { isOwner = connectedOwners[source] == printer.owner }
 end)
 
 lib.callback.register('inkrack:act', function(source, id, name, argument)
     if isTooFast(source) then
-        return nil
+        return
     end
     local printer = findReachablePrinter(source, id)
     if not printer then
         notify(source, 'too_far', 'error')
-        return nil
+        return
     elseif not advancePrinter(printer) then
-        return nil
+        return
     end
     local actor = createActor(source, printer)
     local isDone, message, amount = perform(printer, actor, name, argument)
@@ -259,7 +232,6 @@ lib.callback.register('inkrack:act', function(source, id, name, argument)
     if isDone and name == 'collect' and not actor.isOwner then
         notifyOwner(printer, 'robbed', 'warning')
     end
-    return printers[id] and describePrivate(printer, source) or nil
 end)
 
 local function placePrinter(source, slotId, position)
@@ -283,7 +255,7 @@ local function placePrinter(source, slotId, position)
     local spot = { x = position.x, y = position.y, z = position.z, heading = position.heading }
     local state = machine.create(metadata, os.time(), config)
     state.cash = 0
-    local printer = { owner = owner, position = spot, state = state, stage = 'idle', fill = 0 }
+    local printer = { owner = owner, position = spot, state = state, stage = 'idle' }
     local isSaved, result = pcall(store.insert, owner, spot, state)
     if not isSaved then
         inventory:AddItem(source, config.items.printer, 1, metadata)
@@ -365,7 +337,6 @@ local function loadPrinters()
             position = { x = row.x, y = row.y, z = row.z, heading = row.heading },
             state = state,
             stage = 'idle',
-            fill = machine.getFill(state, config),
         }
     end
     isLoaded = true

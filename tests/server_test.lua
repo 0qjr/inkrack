@@ -144,6 +144,15 @@ local function hasNotice(world, target, text)
     return hasEvent(world, 'ox_lib:notify', target, text)
 end
 
+local function read(world, id)
+    for _, printer in ipairs(call(world, 'list', THIEF)) do
+        if printer.id == id then
+            return printer.state
+        end
+    end
+    return nil
+end
+
 local function placeOne()
     local world = createWorld()
     connectEveryone(world)
@@ -154,10 +163,10 @@ end
 function tests.placing_uses_the_item_and_keeps_its_upgrades()
     local world, id = placeOne()
     check.equal(world.items[OWNER].money_printer, 0)
-    local view = call(world, 'view', OWNER, id)
-    check.equal(view.ink, 80)
-    check.equal(view.upgrades.speed.level, 1)
-    check.equal(view.isOwner, true)
+    local state = read(world, id)
+    check.equal(state.ink, 80)
+    check.equal(state.upgrades.speed, 1)
+    check.equal(call(world, 'view', OWNER, id).isOwner, true)
     check.equal(call(world, 'view', THIEF, id).isOwner, false)
 end
 
@@ -224,25 +233,16 @@ function tests.a_forgotten_printer_warns_then_explodes_once()
     check.equal(call(world, 'view', OWNER, id), nil)
 end
 
-function tests.players_see_the_tray_fill_then_empty()
+function tests.every_action_shares_the_new_state()
     local world, id = placeOne()
-    local function countChanges()
-        local count, last = 0, nil
-        for _, event in ipairs(world.events) do
-            if event.name == 'inkrack:changed' then
-                count, last = count + 1, event.data
-            end
-        end
-        return count, last
-    end
     wait(world, 300)
-    local count, last = countChanges()
-    check.equal(count, 2)
-    check.near(last.fill, 0.2)
-    check.near(last.pace, 1.35)
     call(world, 'act', OWNER, id, 'collect')
-    local _, emptied = countChanges()
-    check.equal(emptied.fill <= 0.1, true)
+    local last = world.events[#world.events - 1]
+    check.equal(last.name, 'inkrack:changed')
+    check.equal(last.target, -1)
+    check.equal(last.data.id, id)
+    check.equal(last.data.age, 0)
+    check.equal(last.data.state.cash < 1, true)
 end
 
 function tests.printers_wait_for_their_owner()
@@ -252,10 +252,10 @@ function tests.printers_wait_for_their_owner()
     world.handlers.playerDropped()
     source = nil
     wait(world, 36000)
-    check.near(call(world, 'view', THIEF, id).cash, 54)
+    check.near(read(world, id).cash, 54)
     call(world, 'list', OWNER)
     wait(world, 60)
-    check.near(call(world, 'view', THIEF, id).cash, 108)
+    check.near(read(world, id).cash, 108)
 end
 
 function tests.saved_printers_come_back_after_a_restart()
@@ -265,9 +265,9 @@ function tests.saved_printers_come_back_after_a_restart()
     }
     local world = createWorld({ row })
     connectEveryone(world)
-    local view = call(world, 'view', OWNER, 7)
-    check.equal(view.cash, 321)
-    check.equal(view.upgrades.speed.level, 2)
+    local state = read(world, 7)
+    check.equal(state.cash, 321.5)
+    check.equal(state.upgrades.speed, 2)
     world.handlers.onResourceStop('inkrack')
     check.equal(world.saved[7][1], 321.5)
 end

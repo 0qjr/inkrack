@@ -1,6 +1,7 @@
 local config = require 'config'
+local mirror = require 'client.mirror'
 
-local SOUND_REFRESH_MILLISECONDS = 250
+local REFRESH_MILLISECONDS = 250
 local SMASH_ANIMATION = {
     dict = 'melee@large_wpn@streamed_core',
     clip = 'ground_attack_on_spot',
@@ -35,7 +36,7 @@ local function createTargets(id)
             label = locale('target_open'),
             distance = config.distances.use,
             onSelect = function()
-                Panel.open(id)
+                Panel.open(printers[id])
             end,
         },
         {
@@ -65,11 +66,11 @@ local function spawn(printer)
     SetModelAsNoLongerNeeded(model)
     printer.object = object
     exports.ox_target:addLocalEntity(object, createTargets(printer.id))
-    Effects.start(printer)
 end
 
 local function despawn(printer)
     Effects.stop(printer)
+    printer.view = nil
     if printer.object then
         exports.ox_target:removeLocalEntity(printer.object)
         DeleteEntity(printer.object)
@@ -82,6 +83,7 @@ local function addPrinter(printer)
         return
     end
     printers[printer.id] = printer
+    mirror.receive(printer, printer)
     local position = printer.position
     printer.point = lib.points.new({
         coords = vec3(position.x, position.y, position.z),
@@ -97,40 +99,47 @@ local function addPrinter(printer)
 end
 
 local function measureVolume(printer, coords)
-    local position = printer.position
+    local position, view = printer.position, printer.view
     local distance = #(coords - vec3(position.x, position.y, position.z))
-    if not printer.object or printer.stage == 'idle' or distance >= printer.soundDistance then
+    if not view or view.stage == 'idle' or distance >= view.soundDistance then
         return 0
     end
-    return (1 - distance / printer.soundDistance) ^ 2
+    return (1 - distance / view.soundDistance) ^ 2
 end
 
-local function updateSound()
-    local coords = GetEntityCoords(cache.ped)
+local function findLoudest(coords)
     local loudest, stage = 0, 'idle'
     for _, printer in pairs(printers) do
         local volume = measureVolume(printer, coords)
         if volume > loudest then
-            loudest, stage = volume, printer.stage
+            loudest, stage = volume, printer.view.stage
         end
     end
     return loudest, stage
+end
+
+local function refresh(printer)
+    if not printer.object then
+        return
+    end
+    local previousStage = printer.view and printer.view.stage
+    printer.view = mirror.describe(printer)
+    if printer.view.stage ~= previousStage then
+        Effects.start(printer)
+    end
+    Parts.refresh(printer)
+    Display.show(printer)
+    Panel.show(printer)
 end
 
 RegisterNetEvent('inkrack:added', addPrinter)
 
 RegisterNetEvent('inkrack:changed', function(changed)
     local printer = printers[changed.id]
-    if not printer then
-        return
+    if printer then
+        mirror.receive(printer, changed)
+        refresh(printer)
     end
-    local isNewStage = printer.stage ~= changed.stage
-    printer.stage, printer.fill = changed.stage, changed.fill
-    printer.pace, printer.soundDistance = changed.pace, changed.soundDistance
-    if isNewStage and printer.object then
-        Effects.start(printer)
-    end
-    Parts.refresh(printer)
 end)
 
 RegisterNetEvent('inkrack:removed', function(id, reason)
@@ -142,6 +151,7 @@ RegisterNetEvent('inkrack:removed', function(id, reason)
     printers[id] = nil
     printer.point:remove()
     Parts.detach(printer)
+    Display.release(printer)
     despawn(printer)
     Panel.closeIfOpenedOn(id)
     if reason == 'explosion' and wasVisible then
@@ -181,8 +191,13 @@ CreateThread(function()
     end
     local previousVolume = 0
     while true do
-        Wait(SOUND_REFRESH_MILLISECONDS)
-        local volume, stage = updateSound()
+        Wait(REFRESH_MILLISECONDS)
+        local coords = GetEntityCoords(cache.ped)
+        Display.assign(printers, coords)
+        for _, printer in pairs(printers) do
+            refresh(printer)
+        end
+        local volume, stage = findLoudest(coords)
         if volume > 0 or previousVolume > 0 then
             SendNUIMessage({ action = 'sound', volume = volume, stage = stage })
         end

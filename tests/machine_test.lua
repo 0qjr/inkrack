@@ -79,12 +79,6 @@ function tests.upgrades_change_the_rates()
     check.near(rates.soundDistance, 7.5)
 end
 
-function tests.the_tray_fills_in_steps()
-    for cash, fill in pairs({ [0] = 0, [1] = 0.1, [150] = 0.1, [151] = 0.2, [1500] = 1, [9000] = 1 }) do
-        check.near(machine.getFill(create({ cash = cash }), config), fill)
-    end
-end
-
 function tests.stages_follow_the_heat()
     for heat, stage in pairs({ [0] = 'running', [59] = 'running', [60] = 'hot', [85] = 'critical' }) do
         check.equal(machine.getStage(create({ heat = heat }), config), stage)
