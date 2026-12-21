@@ -1,5 +1,5 @@
 return {
-    model = 'prop_printer_01',
+    model = 'inkrack_printer',
     items = {
         printer = 'money_printer',
         ink = 'printer_ink',
@@ -15,6 +15,7 @@ return {
         use = 2.5,
         spacing = 1.0,
         visible = 60.0,
+        animated = 30.0,
         sound = 15.0,
     },
     machine = {

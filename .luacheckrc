@@ -23,7 +23,7 @@ files['server/*.lua'] = {
     }),
 }
 files['client/*.lua'] = {
-    globals = { 'Effects', 'Placement', 'Panel' },
+    globals = { 'Effects', 'Parts', 'Placement', 'Panel' },
     read_globals = extend({
         'vec3', 'joaat', 'RegisterNetEvent', 'RegisterNUICallback', 'SendNUIMessage', 'SetNuiFocus',
         'CreateObjectNoOffset', 'DeleteEntity', 'FreezeEntityPosition', 'SetEntityAlpha',
@@ -31,7 +31,8 @@ files['client/*.lua'] = {
         'GetEntityHeading', 'IsEntityDead', 'GetModelDimensions', 'SetModelAsNoLongerNeeded',
         'DisableControlAction', 'IsDisabledControlJustPressed', 'UseParticleFxAsset',
         'StartParticleFxLoopedAtCoord', 'StartParticleFxNonLoopedAtCoord', 'StopParticleFxLooped',
-        'ShakeGameplayCam', 'SetPedToRagdoll', 'ApplyDamageToPed',
+        'ShakeGameplayCam', 'SetPedToRagdoll', 'ApplyDamageToPed', 'SetEntityRotation',
+        'SetEntityVisible', 'GetFrameTime', 'DrawLightWithRange',
     }),
 }
 files['tests/*.lua'] = { global = false, self = false }

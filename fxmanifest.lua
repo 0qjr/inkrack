@@ -16,6 +16,7 @@ shared_scripts {
 
 client_scripts {
     'client/effects.lua',
+    'client/parts.lua',
     'client/placement.lua',
     'client/panel.lua',
     'client/main.lua',
@@ -30,11 +31,15 @@ ui_page 'web/index.html'
 
 files {
     'config.lua',
+    'client/motion.lua',
+    'stream/inkrack.ytyp',
     'locales/*.json',
     'web/index.html',
     'web/style.css',
     'web/app.js',
 }
+
+data_file 'DLC_ITYP_REQUEST' 'stream/inkrack.ytyp'
 
 dependencies {
     '/server:7290',

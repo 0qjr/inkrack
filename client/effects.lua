@@ -4,7 +4,7 @@ local LOOPED_EFFECTS = {
     critical = { 'ent_amb_smoke_general', 'ent_amb_fbi_fire_sm' },
 }
 local EXPLOSION_EFFECTS = { 'exp_grd_grenade', 'exp_grd_grenade_smoke' }
-local EFFECT_HEIGHT = 0.25
+local EFFECT_HEIGHT = 0.35
 local EFFECT_SCALE = 0.6
 local SHAKE_DISTANCE = 20.0
 

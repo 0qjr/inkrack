@@ -93,6 +93,7 @@ local function addPrinter(printer)
             despawn(printer)
         end,
     })
+    Parts.attach(printer, config)
 end
 
 local function measureVolume(printer, coords)
@@ -123,13 +124,13 @@ RegisterNetEvent('inkrack:changed', function(changed)
     if not printer then
         return
     end
-    printer.soundDistance = changed.soundDistance
-    if printer.stage ~= changed.stage then
-        printer.stage = changed.stage
-        if printer.object then
-            Effects.start(printer)
-        end
+    local isNewStage = printer.stage ~= changed.stage
+    printer.stage, printer.fill = changed.stage, changed.fill
+    printer.pace, printer.soundDistance = changed.pace, changed.soundDistance
+    if isNewStage and printer.object then
+        Effects.start(printer)
     end
+    Parts.refresh(printer)
 end)
 
 RegisterNetEvent('inkrack:removed', function(id, reason)
@@ -140,6 +141,7 @@ RegisterNetEvent('inkrack:removed', function(id, reason)
     local wasVisible = printer.object ~= nil
     printers[id] = nil
     printer.point:remove()
+    Parts.detach(printer)
     despawn(printer)
     Panel.closeIfOpenedOn(id)
     if reason == 'explosion' and wasVisible then
@@ -160,6 +162,7 @@ AddEventHandler('onResourceStop', function(name)
     end
     Panel.close()
     for _, printer in pairs(printers) do
+        Parts.detach(printer)
         despawn(printer)
     end
 end)
