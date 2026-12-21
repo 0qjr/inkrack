@@ -69,11 +69,14 @@ local function isTooFast(source)
 end
 
 local function describePublic(printer)
+    local rates = machine.describe(printer.state, config)
     return {
         id = printer.id,
         position = printer.position,
         stage = printer.stage,
-        soundDistance = machine.describe(printer.state, config).soundDistance,
+        fill = machine.getFill(printer.state, config),
+        pace = rates.cashPerMinute / config.machine.cashPerMinute,
+        soundDistance = rates.soundDistance,
     }
 end
 
@@ -115,14 +118,16 @@ local function broadcastChange(printer)
     TriggerClientEvent('inkrack:changed', -1, describePublic(printer))
 end
 
-local function updateStage(printer)
+local function updateAppearance(printer)
     local stage = machine.getStage(printer.state, config)
-    if stage == printer.stage then
+    local fill = machine.getFill(printer.state, config)
+    local isNewStage = stage ~= printer.stage
+    if not isNewStage and fill == printer.fill then
         return
     end
-    printer.stage = stage
+    printer.stage, printer.fill = stage, fill
     broadcastChange(printer)
-    if stage == 'critical' then
+    if isNewStage and stage == 'critical' then
         notifyOwner(printer, 'overheating', 'warning')
     end
 end
@@ -133,7 +138,7 @@ local function advancePrinter(printer)
         notifyOwner(printer, 'exploded', 'error')
         return false
     end
-    updateStage(printer)
+    updateAppearance(printer)
     return true
 end
 
@@ -143,7 +148,7 @@ local function setPaused(owner, isPaused)
         if printer.owner == owner and printer.state.isPaused ~= isPaused then
             if advancePrinter(printer) then
                 printer.state.isPaused = isPaused
-                updateStage(printer)
+                updateAppearance(printer)
                 changed[#changed + 1] = printer
             end
         end
@@ -197,7 +202,7 @@ local function perform(printer, actor, name, argument)
     local isDone, message, amount = actions[name](printer.state, actor, config, argument)
     if isDone then
         store.save({ printer })
-        updateStage(printer)
+        updateAppearance(printer)
         if name == 'upgrade' then
             broadcastChange(printer)
         end
@@ -278,7 +283,7 @@ local function placePrinter(source, slotId, position)
     local spot = { x = position.x, y = position.y, z = position.z, heading = position.heading }
     local state = machine.create(metadata, os.time(), config)
     state.cash = 0
-    local printer = { owner = owner, position = spot, state = state, stage = 'idle' }
+    local printer = { owner = owner, position = spot, state = state, stage = 'idle', fill = 0 }
     local isSaved, result = pcall(store.insert, owner, spot, state)
     if not isSaved then
         inventory:AddItem(source, config.items.printer, 1, metadata)
@@ -360,6 +365,7 @@ local function loadPrinters()
             position = { x = row.x, y = row.y, z = row.z, heading = row.heading },
             state = state,
             stage = 'idle',
+            fill = machine.getFill(state, config),
         }
     end
     isLoaded = true

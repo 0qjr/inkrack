@@ -224,6 +224,27 @@ function tests.a_forgotten_printer_warns_then_explodes_once()
     check.equal(call(world, 'view', OWNER, id), nil)
 end
 
+function tests.players_see_the_tray_fill_then_empty()
+    local world, id = placeOne()
+    local function countChanges()
+        local count, last = 0, nil
+        for _, event in ipairs(world.events) do
+            if event.name == 'inkrack:changed' then
+                count, last = count + 1, event.data
+            end
+        end
+        return count, last
+    end
+    wait(world, 300)
+    local count, last = countChanges()
+    check.equal(count, 2)
+    check.near(last.fill, 0.2)
+    check.near(last.pace, 1.35)
+    call(world, 'act', OWNER, id, 'collect')
+    local _, emptied = countChanges()
+    check.equal(emptied.fill <= 0.1, true)
+end
+
 function tests.printers_wait_for_their_owner()
     local world, id = placeOne()
     wait(world, 60)
