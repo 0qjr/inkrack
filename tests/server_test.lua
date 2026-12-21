@@ -261,7 +261,7 @@ end
 function tests.saved_printers_come_back_after_a_restart()
     local row = {
         id = 7, owner = LICENSES[OWNER], x = 1, y = 0, z = 0, heading = 0,
-        cash = 321.5, heat = 40, ink = 50, speed = 2, cooling = 0, capacity = 0, silencer = 1,
+        cash = 321.5, heat = 40, ink = 50, paper = 25, speed = 2, cooling = 0, capacity = 0, silencer = 1,
     }
     local world = createWorld({ row })
     connectEveryone(world)
@@ -269,7 +269,9 @@ function tests.saved_printers_come_back_after_a_restart()
     check.equal(state.cash, 321.5)
     check.equal(state.upgrades.speed, 2)
     world.handlers.onResourceStop('inkrack')
+    check.equal(state.paper, 25)
     check.equal(world.saved[7][1], 321.5)
+    check.equal(world.saved[7][4], 25)
 end
 
 function tests.pickup_returns_the_item_with_its_state()
@@ -280,6 +282,22 @@ function tests.pickup_returns_the_item_with_its_state()
     check.equal(world.items[OWNER].money_printer, 1)
     check.equal(world.lastMetadata.speed, 1)
     check.equal(world.deleted[id], true)
+end
+
+function tests.a_paper_roll_restarts_the_printer()
+    local row = {
+        id = 7, owner = LICENSES[OWNER], x = 1, y = 0, z = 0, heading = 0,
+        cash = 0, heat = 0, ink = 100, paper = 0, speed = 0, cooling = 0, capacity = 0, silencer = 0,
+    }
+    local world = createWorld({ row })
+    connectEveryone(world)
+    world.items[OWNER].printer_paper = 1
+    wait(world, 60)
+    check.equal(read(world, 7).cash, 0)
+    call(world, 'act', OWNER, 7, 'load')
+    check.equal(world.items[OWNER].printer_paper, 0)
+    wait(world, 60)
+    check.near(read(world, 7).cash, 40)
 end
 
 function tests.smashing_takes_the_whole_time()

@@ -3,6 +3,7 @@ return {
     items = {
         printer = 'money_printer',
         ink = 'printer_ink',
+        paper = 'printer_paper',
         coolant = 'printer_coolant',
         reward = 'black_money',
         payment = 'money',
@@ -24,6 +25,7 @@ return {
         heatPerMinute = 4,
         idleCoolingPerMinute = 6,
         inkPerMinute = 2.5,
+        paperPerMinute = 3.2,
         coolantEffect = 50,
     },
     upgrades = {

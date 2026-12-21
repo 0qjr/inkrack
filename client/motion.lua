@@ -11,6 +11,7 @@ local SLIDE_SHARE = 0.6
 local FALL_SWING = 18
 local ROW_CLEARANCE = 0.002
 local ROW_CYCLE = 2
+local ROLL_SIZES = 3
 local SCREEN = { x = -0.245, y = -0.270, z = 0.395, width = 0.30, height = 0.169, tilt = 20 }
 local SCREEN_CLEARANCE = 0.004
 
@@ -48,6 +49,10 @@ local function fall(share, fill)
         z = start.z + (ground - start.z) * share * share,
         roll = CHUTE.angle * (1 - share) + FALL_SWING * math.sin(share * math.pi),
     }
+end
+
+function motion.chooseRoll(paper)
+    return math.ceil(math.min(paper, 100) * ROLL_SIZES / 100)
 end
 
 function motion.placeRow(phase, fill)

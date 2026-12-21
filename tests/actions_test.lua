@@ -69,6 +69,16 @@ function tests.refill_uses_one_cartridge_only_when_needed()
     check.equal(select(2, actions.refill(state, actor, config)), 'no_ink')
 end
 
+function tests.loading_uses_one_roll_only_when_needed()
+    local state, actor = create({ paper = 0 }), createActor({ printer_paper = 1 })
+    check.equal(actions.load(state, actor, config), true)
+    check.equal(state.paper, 100)
+    check.equal(actor.items.printer_paper, 0)
+    check.equal(select(2, actions.load(state, actor, config)), 'paper_full')
+    state.paper = 0
+    check.equal(select(2, actions.load(state, actor, config)), 'no_paper')
+end
+
 function tests.cooling_never_goes_below_zero()
     local state, actor = create({ heat = 30 }), createActor({ printer_coolant = 1 })
     check.equal(actions.cool(state, actor, config), true)

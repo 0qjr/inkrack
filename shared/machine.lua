@@ -21,6 +21,7 @@ function machine.create(saved, now, config)
         cash = readNumber(saved.cash, 0, 0, math.huge),
         heat = readNumber(saved.heat, 0, 0, MAXIMUM_LEVEL),
         ink = readNumber(saved.ink, MAXIMUM_LEVEL, 0, MAXIMUM_LEVEL),
+        paper = readNumber(saved.paper, MAXIMUM_LEVEL, 0, MAXIMUM_LEVEL),
         updatedAt = now,
         isPaused = false,
         upgrades = {},
@@ -41,6 +42,7 @@ function machine.describe(state, config)
         cashPerMinute = settings.cashPerMinute * speed,
         heatPerMinute = settings.heatPerMinute * extraHeat * cooling,
         inkPerMinute = settings.inkPerMinute,
+        paperPerMinute = settings.paperPerMinute,
         capacity = math.floor(settings.capacity * (1 + levels.capacity * upgrades.capacity.effect)),
         soundDistance = config.distances.sound * silence,
     }
@@ -52,7 +54,8 @@ end
 
 function machine.isPrinting(state, config)
     local capacity = machine.describe(state, config).capacity
-    return not state.isPaused and state.ink > 0 and state.cash < capacity
+    local isSupplied = state.ink > 0 and state.paper > 0
+    return not state.isPaused and isSupplied and state.cash < capacity
 end
 
 function machine.advance(state, now, config)
@@ -63,14 +66,16 @@ function machine.advance(state, now, config)
     end
 
     local rates = machine.describe(state, config)
-    local untilEmpty = minutesUntil(state.ink, rates.inkPerMinute)
+    local untilNoInk = minutesUntil(state.ink, rates.inkPerMinute)
+    local untilNoPaper = minutesUntil(state.paper, rates.paperPerMinute)
     local untilFull = minutesUntil(rates.capacity - state.cash, rates.cashPerMinute)
     local untilOverheat = minutesUntil(MAXIMUM_LEVEL - state.heat, rates.heatPerMinute)
-    local printing = math.min(minutes, untilEmpty, untilFull)
+    local printing = math.min(minutes, untilNoInk, untilNoPaper, untilFull)
     local isOverheated = untilOverheat <= printing
     printing = math.min(printing, untilOverheat)
 
-    state.ink = printing == untilEmpty and 0 or state.ink - printing * rates.inkPerMinute
+    state.ink = printing == untilNoInk and 0 or state.ink - printing * rates.inkPerMinute
+    state.paper = printing == untilNoPaper and 0 or state.paper - printing * rates.paperPerMinute
     state.cash = state.cash + printing * rates.cashPerMinute
     if printing == untilFull then
         state.cash = math.max(state.cash, rates.capacity)
@@ -97,7 +102,11 @@ function machine.getStage(state, config)
 end
 
 function machine.pack(state)
-    local saved = { ink = math.floor(state.ink), heat = math.floor(state.heat) }
+    local saved = {
+        ink = math.floor(state.ink),
+        paper = math.floor(state.paper),
+        heat = math.floor(state.heat),
+    }
     for name, level in pairs(state.upgrades) do
         saved[name] = level
     end

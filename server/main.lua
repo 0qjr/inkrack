@@ -6,6 +6,7 @@ local store = require 'server.store'
 
 local TICK_MILLISECONDS = 5000
 local TICKS_BETWEEN_SAVES = 12
+local PANEL_ACTIONS = { collect = true, refill = true, load = true, cool = true, upgrade = true }
 local ACTION_INTERVAL_MILLISECONDS = 300
 local REACH_MARGIN = 1.5
 local SMASH_MARGIN_MILLISECONDS = 500
@@ -78,6 +79,7 @@ local function describePublic(printer)
             cash = state.cash,
             heat = state.heat,
             ink = state.ink,
+            paper = state.paper,
             isPaused = state.isPaused,
             upgrades = state.upgrades,
         },
@@ -171,7 +173,7 @@ end
 local function perform(printer, actor, name, argument)
     if name == 'pickup' then
         return pickUp(printer, actor)
-    elseif name ~= 'collect' and name ~= 'refill' and name ~= 'cool' and name ~= 'upgrade' then
+    elseif not PANEL_ACTIONS[name] then
         return false, 'unknown_action'
     end
     local isDone, message, amount = actions[name](printer.state, actor, config, argument)

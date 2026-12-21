@@ -40,6 +40,7 @@ function mirror.describe(printer)
         pace = rates.cashPerMinute / config.machine.cashPerMinute,
         heat = state.heat,
         ink = state.ink,
+        paper = state.paper,
         soundDistance = rates.soundDistance,
         upgrades = describeUpgrades(state),
     }

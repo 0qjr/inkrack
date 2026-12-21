@@ -30,6 +30,16 @@ function actions.refill(state, actor, config)
     return true, 'refilled'
 end
 
+function actions.load(state, actor, config)
+    if state.paper >= MAXIMUM_LEVEL then
+        return false, 'paper_full'
+    elseif not actor.take(config.items.paper, 1) then
+        return false, 'no_paper'
+    end
+    state.paper = MAXIMUM_LEVEL
+    return true, 'loaded'
+end
+
 function actions.cool(state, actor, config)
     if state.heat <= 0 then
         return false, 'already_cold'

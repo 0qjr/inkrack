@@ -180,6 +180,7 @@ end)
 CreateThread(function()
     exports.ox_inventory:displayMetadata({
         ink = locale('ink'),
+        paper = locale('paper'),
         heat = locale('heat'),
         speed = locale('upgrade_speed'),
         cooling = locale('upgrade_cooling'),

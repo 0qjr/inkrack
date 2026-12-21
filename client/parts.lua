@@ -18,6 +18,8 @@ local FAN = { model = 'inkrack_fan', offset = { x = 0, y = 0.04, z = 0.36 }, deg
 local STACK_MODEL = 'inkrack_stack'
 local ROW_MODEL = 'inkrack_row'
 local ROW_COUNT = 2
+local ROLL_MODELS = { 'inkrack_paper_1', 'inkrack_paper_2', 'inkrack_paper_3' }
+local ROLL_OFFSET = { x = -0.315, y = 0, z = 0.625 }
 local SCREEN_LIGHT = { x = -0.245, y = -0.47, z = 0.5, range = 0.9, intensity = 0.8 }
 local LIGHT_COLORS = {
     idle = { 120, 135, 150 },
@@ -46,7 +48,7 @@ local function move(object, position, offset, pitch, roll)
 end
 
 local function createAll(position)
-    local parts = { sheets = {}, rollers = {}, rows = {} }
+    local parts = { sheets = {}, rollers = {}, rows = {}, rolls = {} }
     for index, sheet in ipairs(SHEETS) do
         parts.sheets[index] = {}
         for variant, suffix in ipairs(SHEET_SUFFIXES) do
@@ -59,6 +61,9 @@ local function createAll(position)
     for index = 1, ROW_COUNT do
         parts.rows[index] = create(ROW_MODEL, position, motion.placeRow(0, 0))
     end
+    for size, rollModel in ipairs(ROLL_MODELS) do
+        parts.rolls[size] = create(rollModel, position, ROLL_OFFSET)
+    end
     parts.fan = create(FAN.model, position, FAN.offset)
     parts.stack = create(STACK_MODEL, position, motion.placeStack(0))
     return parts
@@ -70,25 +75,35 @@ local function deleteAll(parts)
             DeleteEntity(object)
         end
     end
-    for _, group in ipairs({ parts.rollers, parts.rows, { parts.fan, parts.stack } }) do
+    for _, group in ipairs({ parts.rollers, parts.rows, parts.rolls, { parts.fan, parts.stack } }) do
         for _, object in ipairs(group) do
             DeleteEntity(object)
         end
     end
 end
 
-local function moveSheets(parts, position, phase)
+local function setVisible(objects, isVisible)
+    for _, object in ipairs(objects) do
+        SetEntityVisible(object, isVisible, false)
+    end
+end
+
+local function showOnly(objects, shown)
+    for index, object in ipairs(objects) do
+        SetEntityVisible(object, index == shown, false)
+    end
+end
+
+local function moveSheets(parts, position, phase, hasPaper)
     for index, sheet in ipairs(SHEETS) do
         local shown, offset = motion.placeSheet(phase, sheet.direction)
-        for variant, object in ipairs(parts.sheets[index]) do
-            SetEntityVisible(object, variant == shown, false)
-        end
+        showOnly(parts.sheets[index], hasPaper and shown or 0)
         move(parts.sheets[index][shown], position, offset, 0.0, 0.0)
     end
 end
 
 local function moveMachine(parts, position, phase, fill)
-    moveSheets(parts, position, phase)
+    moveSheets(parts, position, phase, true)
     for index, roller in ipairs(ROLLERS) do
         local angle = roller.sense * motion.turnRoller(phase, roller.billsPerTurn)
         move(parts.rollers[index], position, roller.offset, 0.0, angle)
@@ -146,9 +161,11 @@ function Parts.refresh(printer)
     if not parts then
         return
     end
-    for _, row in ipairs(parts.rows) do
-        SetEntityVisible(row, view.isPrinting, false)
-    end
+    local hasPaper = view.paper > 0
+    setVisible(parts.rows, view.isPrinting)
+    setVisible(parts.rollers, hasPaper)
+    showOnly(parts.rolls, motion.chooseRoll(view.paper))
+    moveSheets(parts, printer.position, printer.phase or 0, hasPaper)
     SetEntityVisible(parts.stack, view.cash > 0, false)
     move(parts.stack, printer.position, motion.placeStack(view.fill), 0.0, 0.0)
 end

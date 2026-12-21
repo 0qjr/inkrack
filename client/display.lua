@@ -4,8 +4,8 @@ local MAXIMUM_DISPLAYS = 4
 local PAGE = ('https://cfx-nui-%s/web/display.html'):format(cache.resource)
 local SIZE = { width = 640, height = 360 }
 local TEXT_KEYS = {
-    'capacity', 'ink', 'heat', 'status_printing', 'status_hot', 'status_danger',
-    'status_paused', 'status_empty', 'status_full',
+    'capacity', 'paper', 'ink', 'heat', 'status_printing', 'status_hot', 'status_danger',
+    'status_paused', 'status_no_ink', 'status_no_paper', 'status_full',
 }
 local CORNERS = motion.placeScreen()
 local CORNER_TEXTURE = {

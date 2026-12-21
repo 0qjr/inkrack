@@ -2,18 +2,18 @@ local store = {}
 
 local SAVE_QUERY = [[
     UPDATE inkrack_printers
-    SET cash = ?, heat = ?, ink = ?, speed = ?, cooling = ?, capacity = ?, silencer = ?
+    SET cash = ?, heat = ?, ink = ?, paper = ?, speed = ?, cooling = ?, capacity = ?, silencer = ?
     WHERE id = ?
 ]]
 local INSERT_QUERY = [[
     INSERT INTO inkrack_printers
-        (owner, x, y, z, heading, cash, heat, ink, speed, cooling, capacity, silencer)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (owner, x, y, z, heading, cash, heat, ink, paper, speed, cooling, capacity, silencer)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ]]
 
 local function listState(state)
     local levels = state.upgrades
-    return state.cash, state.heat, state.ink,
+    return state.cash, state.heat, state.ink, state.paper,
         levels.speed, levels.cooling, levels.capacity, levels.silencer
 end
 

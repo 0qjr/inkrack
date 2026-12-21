@@ -49,6 +49,12 @@ function tests.the_stack_grows_with_the_cash()
     check.near(motion.placeStack(1).z, 0.095)
 end
 
+function tests.the_roll_shrinks_until_it_is_gone()
+    for paper, size in pairs({ [100] = 3, [67] = 3, [66] = 2, [33] = 1, [0.1] = 1, [0] = 0 }) do
+        check.equal(motion.chooseRoll(paper), size)
+    end
+end
+
 function tests.the_screen_leans_back()
     local corners = motion.placeScreen()
     check.near(corners.topRight.x - corners.topLeft.x, 0.30)

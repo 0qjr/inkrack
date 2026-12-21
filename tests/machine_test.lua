@@ -16,6 +16,7 @@ function tests.prints_heats_and_uses_ink()
     check.near(state.cash, 400)
     check.near(state.heat, 40)
     check.near(state.ink, 75)
+    check.near(state.paper, 68)
 end
 
 function tests.explodes_when_nobody_cools_it()
@@ -43,6 +44,16 @@ function tests.stops_and_cools_when_the_ink_is_empty()
     check.equal(state.ink, 0)
     check.near(state.heat, 10)
     check.equal(machine.getStage(state, config), 'idle')
+end
+
+function tests.stops_and_cools_when_the_paper_is_empty()
+    local state = create({ paper = 32 })
+    machine.advance(state, START + 15 * MINUTE, config)
+    check.near(state.cash, 400)
+    check.equal(state.paper, 0)
+    check.near(state.ink, 75)
+    check.near(state.heat, 10)
+    check.equal(machine.isPrinting(state, config), false)
 end
 
 function tests.stops_when_the_tray_is_full()
@@ -96,9 +107,10 @@ function tests.invalid_saved_values_are_corrected()
 end
 
 function tests.a_picked_up_printer_keeps_its_wear_and_upgrades()
-    local restored = create(machine.pack(create({ heat = 99.9, ink = 12.5, speed = 2 })))
+    local restored = create(machine.pack(create({ heat = 99.9, ink = 12.5, paper = 8.9, speed = 2 })))
     check.equal(restored.heat, 99)
     check.equal(restored.ink, 12)
+    check.equal(restored.paper, 8)
     check.equal(restored.upgrades.speed, 2)
     check.equal(restored.cash, 0)
 end
