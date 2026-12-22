@@ -6,7 +6,7 @@ A FiveM money printer that prints dirty cash, heats up, can be upgraded, robbed 
 
 [![Animated render of the printer: the sheet of notes runs over the rollers and falls into the tray](docs/printer.gif)](docs/printer.mp4)
 
-[Watch the 13 second video](docs/printer.mp4): a bare printer gets its paper, then its ink, and starts printing.
+[Watch the 20 second video](docs/printer.mp4): a bare printer gets its paper, then its ink, and starts printing.
 
 A printer is an item you place on the ground. It needs paper and ink to run, heats up while it prints, and explodes with the money inside if nobody cools it.
 

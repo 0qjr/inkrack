@@ -6,7 +6,7 @@ Une imprimante à billets pour FiveM qui produit de l'argent sale, chauffe, s'am
 
 [![Rendu animé de l'imprimante : la feuille de billets défile sur les rouleaux et tombe dans le bac](docs/printer.gif)](docs/printer.mp4)
 
-[Voir la vidéo de 13 secondes](docs/printer.mp4) : une imprimante nue reçoit son papier, puis son encre, et se met à imprimer.
+[Voir la vidéo de 20 secondes](docs/printer.mp4) : une imprimante nue reçoit son papier, puis son encre, et se met à imprimer.
 
 L'imprimante est un objet que l'on pose au sol. Il lui faut du papier et de l'encre pour tourner, elle chauffe en imprimant, et elle explose avec l'argent dedans si personne ne la refroidit.
 
