@@ -6,6 +6,9 @@ local START = 1800000000
 local tests = {}
 
 local function createPair(saved, age)
+    saved = saved or {}
+    saved.ink = saved.ink or 100
+    saved.paper = saved.paper or 100
     local timer = { value = 500000 }
     GetGameTimer = function()
         return timer.value

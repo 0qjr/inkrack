@@ -4,7 +4,7 @@
   "target_open": "Open the printer",
   "target_smash": "Smash the printer",
   "smashing": "Smashing the printer",
-  "placed": "The printer is running. Watch its temperature.",
+  "placed": "The printer is in place. Load paper and ink to start it.",
   "picked_up": "Printer picked up.",
   "collected": "$%s collected.",
   "refilled": "Ink refilled.",
@@ -54,7 +54,7 @@
   "paper_full": "The paper roll is still full.",
   "no_paper": "You need a paper roll.",
   "paper": "Paper",
-  "status_no_ink": "Out of ink",
-  "status_no_paper": "Out of paper",
+  "status_no_ink": "No ink",
+  "status_no_paper": "No paper",
   "load": "Load paper"
 }

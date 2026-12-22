@@ -20,8 +20,8 @@ function machine.create(saved, now, config)
     local state = {
         cash = readNumber(saved.cash, 0, 0, math.huge),
         heat = readNumber(saved.heat, 0, 0, MAXIMUM_LEVEL),
-        ink = readNumber(saved.ink, MAXIMUM_LEVEL, 0, MAXIMUM_LEVEL),
-        paper = readNumber(saved.paper, MAXIMUM_LEVEL, 0, MAXIMUM_LEVEL),
+        ink = readNumber(saved.ink, 0, 0, MAXIMUM_LEVEL),
+        paper = readNumber(saved.paper, 0, 0, MAXIMUM_LEVEL),
         updatedAt = now,
         isPaused = false,
         upgrades = {},

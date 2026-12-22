@@ -4,7 +4,7 @@
   "target_open": "Ouvrir l'imprimante",
   "target_smash": "Détruire l'imprimante",
   "smashing": "Destruction de l'imprimante",
-  "placed": "L'imprimante tourne. Surveillez sa température.",
+  "placed": "L'imprimante est posée. Mettez du papier et de l'encre pour la lancer.",
   "picked_up": "Imprimante récupérée.",
   "collected": "%s $ récupérés.",
   "refilled": "Encre remplacée.",
@@ -54,7 +54,7 @@
   "paper_full": "Le rouleau de papier est encore plein.",
   "no_paper": "Il vous faut un rouleau de papier.",
   "paper": "Papier",
-  "status_no_ink": "Plus d'encre",
-  "status_no_paper": "Plus de papier",
+  "status_no_ink": "Pas d'encre",
+  "status_no_paper": "Pas de papier",
   "load": "Mettre du papier"
 }

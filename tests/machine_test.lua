@@ -7,7 +7,20 @@ local MINUTE = 60
 local tests = {}
 
 local function create(saved)
+    saved = saved or {}
+    saved.ink = saved.ink or 100
+    saved.paper = saved.paper or 100
     return machine.create(saved, START, config)
+end
+
+function tests.a_new_printer_is_empty_and_waits()
+    local state = machine.create(nil, START, config)
+    check.equal(state.ink, 0)
+    check.equal(state.paper, 0)
+    machine.advance(state, START + 60 * MINUTE, config)
+    check.equal(state.cash, 0)
+    check.equal(state.heat, 0)
+    check.equal(machine.getStage(state, config), 'idle')
 end
 
 function tests.prints_heats_and_uses_ink()

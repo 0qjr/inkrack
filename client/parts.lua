@@ -19,6 +19,7 @@ local STACK_MODEL = 'inkrack_stack'
 local ROW_MODEL = 'inkrack_row'
 local ROW_COUNT = 2
 local ROLL_MODELS = { 'inkrack_paper_1', 'inkrack_paper_2', 'inkrack_paper_3' }
+local CARTRIDGE = { model = 'inkrack_ink', offset = { x = -0.135, y = 0, z = 0.572 } }
 local ROLL_OFFSET = { x = -0.315, y = 0, z = 0.625 }
 local SCREEN_LIGHT = { x = -0.245, y = -0.47, z = 0.5, range = 0.9, intensity = 0.8 }
 local LIGHT_COLORS = {
@@ -64,6 +65,7 @@ local function createAll(position)
     for size, rollModel in ipairs(ROLL_MODELS) do
         parts.rolls[size] = create(rollModel, position, ROLL_OFFSET)
     end
+    parts.cartridge = create(CARTRIDGE.model, position, CARTRIDGE.offset)
     parts.fan = create(FAN.model, position, FAN.offset)
     parts.stack = create(STACK_MODEL, position, motion.placeStack(0))
     return parts
@@ -75,7 +77,8 @@ local function deleteAll(parts)
             DeleteEntity(object)
         end
     end
-    for _, group in ipairs({ parts.rollers, parts.rows, parts.rolls, { parts.fan, parts.stack } }) do
+    local singles = { parts.fan, parts.stack, parts.cartridge }
+    for _, group in ipairs({ parts.rollers, parts.rows, parts.rolls, singles }) do
         for _, object in ipairs(group) do
             DeleteEntity(object)
         end
@@ -164,6 +167,7 @@ function Parts.refresh(printer)
     local hasPaper = view.paper > 0
     setVisible(parts.rows, view.isPrinting)
     setVisible(parts.rollers, hasPaper)
+    SetEntityVisible(parts.cartridge, view.ink > 0, false)
     showOnly(parts.rolls, motion.chooseRoll(view.paper))
     moveSheets(parts, printer.position, printer.phase or 0, hasPaper)
     SetEntityVisible(parts.stack, view.cash > 0, false)

@@ -103,7 +103,7 @@ local function createWorld(rows)
     local world = {
         time = 1800000000, timer = 100000, nextId = 100, hasRoom = true, rows = rows or {},
         items = { { money_printer = 1 }, {}, {} },
-        slots = { { [5] = { name = 'money_printer', metadata = { ink = 80, speed = 1 } } } },
+        slots = { { [5] = { name = 'money_printer', metadata = { ink = 80, paper = 100, speed = 1 } } } },
         positions = { { x = 0, y = 0, z = 0 }, { x = 1, y = 0, z = 0 }, { x = 50, y = 0, z = 0 } },
         health = {}, buckets = {}, callbacks = {}, handlers = {}, events = {}, saved = {}, deleted = {},
     }
