@@ -4,19 +4,24 @@ Une imprimante à billets pour FiveM qui produit de l'argent sale, chauffe, s'am
 
 [English version](README.md)
 
-![Rendu du modèle de l'imprimante, avec son écran et sa feuille de billets](docs/printer.png)
+![Rendu animé de l'imprimante : la feuille de billets défile sur les rouleaux et tombe dans le bac](docs/printer.gif)
 
-![La même imprimante neuve, sans papier ni encre](docs/printer-empty.png)
+L'imprimante est un objet que l'on pose au sol. Il lui faut du papier et de l'encre pour tourner, elle chauffe en imprimant, et elle explose avec l'argent dedans si personne ne la refroidit.
 
-![Panneau de l'imprimante avec l'argent, le papier, l'encre, la chaleur et les améliorations](docs/panel.fr.png)
+* **Écran en direct.** L'écran de la machine montre le même montant que le menu, au même moment. Il passe à l'orange, puis au rouge, quand l'imprimante chauffe.
+* **Consommables visibles.** Une imprimante neuve est nue. Le rouleau et la cartouche apparaissent quand un joueur les met, et le rouleau diminue jusqu'à disparaître.
+* **Pièces mobiles.** La feuille de billets, les rouleaux et le ventilateur suivent la vitesse d'impression, et la pile du bac monte avec l'argent.
+* **Du risque.** Une imprimante qui tourne fait du bruit. Les autres joueurs peuvent la trouver, la vider ou la détruire.
 
-L'imprimante est un objet que l'on pose au sol. Quand elle tourne, elle remplit son bac, consomme du papier et de l'encre, et chauffe. Si personne ne la refroidit, elle fume, brûle, puis explose avec l'argent dedans. Une feuille de billets défile sur ses rouleaux, puis elle est coupée et tombe dans le bac, où la pile monte avec l'argent. L'écran de la machine montre en direct le même montant que le menu et passe à l'orange, puis au rouge, quand elle chauffe. Le rouleau de papier diminue en trois étapes, puis disparaît quand il est vide. Elle fait du bruit : les autres joueurs peuvent donc la trouver, la vider ou la détruire.
+| Imprimante neuve, sans papier ni encre | Menu |
+|---|---|
+| ![Imprimante nue avec un axe vide et un écran gris](docs/printer-empty.png) | ![Menu avec l'argent, les niveaux de papier, d'encre et de chaleur, et les améliorations](docs/panel.fr.png) |
 
 ## Installation
 
 Il faut un serveur avec OneSync, une base MySQL ou MariaDB, et ces ressources : [ox_lib](https://github.com/overextended/ox), [oxmysql](https://github.com/overextended/oxmysql), [ox_target](https://github.com/overextended/ox_target) et [ox_inventory](https://github.com/overextended/ox_inventory). Aucun framework n'est appelé directement : l'argent est géré sous forme d'objets.
 
-1. Placez ce dossier dans `resources` en gardant le nom `inkrack`.
+1. Placez ce dossier dans `resources` en gardant le nom `inkrack`, car l'objet l'appelle par ce nom.
 2. Exécutez `sql/install.sql` dans votre base.
 3. Copiez les quatre fichiers PNG de `install` dans `ox_inventory/web/images`.
 4. Ajoutez ces objets dans `ox_inventory/data/items.lua` :
@@ -57,6 +62,8 @@ ensure inkrack
 
 ## Utilisation
 
+### Première imprimante
+
 Donnez vous le nécessaire avec la commande d'ox_inventory, où `1` est votre identifiant de joueur :
 
 ```
@@ -66,11 +73,11 @@ Donnez vous le nécessaire avec la commande d'ox_inventory, où `1` est votre id
 /giveitem 1 printer_paper 5
 ```
 
-La ressource ne distribue pas les objets : c'est au serveur de choisir où les joueurs trouvent l'imprimante, le papier, l'encre et le liquide. Pour les vendre, ajoutez les à un magasin dans `ox_inventory/data/shops.lua`.
-
 1. Utilisez l'imprimante depuis l'inventaire, visez un endroit plat, tournez la avec la molette et appuyez sur `E`.
 2. Ciblez l'imprimante pour ouvrir son panneau, puis mettez du papier et de l'encre. Une imprimante neuve est vide et ne démarre pas sans les deux.
 3. Ciblez la de nouveau pour prendre l'argent, la refroidir ou la détruire.
+
+### Actions
 
 | Action | Qui peut la faire | Coût |
 |---|---|---|
@@ -82,9 +89,15 @@ La ressource ne distribue pas les objets : c'est au serveur de choisir où les j
 | Ranger | Propriétaire, une fois le bac vide | Aucun |
 | Détruire | Toute personne proche | Huit secondes |
 
+### Rythme
+
 Avec les réglages par défaut, une imprimante rapporte 40 par minute, explose après 25 minutes sans refroidissement, vide un rouleau de papier en 31 minutes et une cartouche en 40 minutes. Sans papier ou sans encre, elle s'arrête. Le papier, l'encre, la chaleur et les améliorations restent sur l'objet quand on la range.
 
 Une imprimante ne tourne que si son propriétaire est connecté. Les imprimantes et leur contenu sont enregistrés chaque minute et à l'arrêt de la ressource.
+
+### Où trouver les objets
+
+La ressource ne distribue pas les objets et ne crée aucun point de récupération : chaque serveur choisit où les joueurs trouvent l'imprimante, le papier, l'encre et le liquide. Pour les vendre, ajoutez les à un magasin dans `ox_inventory/data/shops.lua`.
 
 ## Configuration
 

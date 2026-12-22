@@ -4,19 +4,24 @@ A FiveM money printer that prints dirty cash, heats up, can be upgraded, robbed 
 
 [Version française](README.fr.md)
 
-![Render of the printer model with its screen and its sheet of notes](docs/printer.png)
+![Animated render of the printer: the sheet of notes runs over the rollers and falls into the tray](docs/printer.gif)
 
-![The same printer when new, without paper or ink](docs/printer-empty.png)
+A printer is an item you place on the ground. It needs paper and ink to run, heats up while it prints, and explodes with the money inside if nobody cools it.
 
-![Printer panel with its cash, paper, ink, heat and upgrades](docs/panel.en.png)
+* **Live screen.** The screen on the machine shows the same amount as the menu, at the same moment. It turns orange, then red, when the printer heats up.
+* **Visible supplies.** A new printer is bare. The paper roll and the cartridge appear when a player loads them, and the roll shrinks until it is gone.
+* **Moving parts.** The sheet of notes, the rollers and the fan follow the printing speed, and the stack in the tray grows with the cash.
+* **Risk.** A running printer makes noise. Other players can find it, empty it or destroy it.
 
-A printer is an item you place on the ground. While it runs it fills its tray, uses paper and ink, and heats up. If nobody cools it, it smokes, burns, then explodes with the money inside. A sheet of notes runs over its rollers, gets cut and falls into the tray, where the stack grows with the cash. The screen on the machine shows the same live amount as the menu and turns orange, then red, when it heats up. The paper roll shrinks in three steps, then disappears when it runs out. It makes noise, so other players can find it, empty it or destroy it.
+| New printer, without paper or ink | Menu |
+|---|---|
+| ![Bare printer with an empty spindle and a grey screen](docs/printer-empty.png) | ![Menu with the cash, the paper, ink and heat levels and the upgrades](docs/panel.en.png) |
 
 ## Installation
 
 You need a server with OneSync, a MySQL or MariaDB database, and these resources: [ox_lib](https://github.com/overextended/ox), [oxmysql](https://github.com/overextended/oxmysql), [ox_target](https://github.com/overextended/ox_target) and [ox_inventory](https://github.com/overextended/ox_inventory). No framework is called directly: money is handled as items.
 
-1. Put this folder in your `resources` folder and keep the name `inkrack`.
+1. Put this folder in your `resources` folder and keep the name `inkrack`, because the item calls it by that name.
 2. Run `sql/install.sql` in your database.
 3. Copy the four PNG files of `install` to `ox_inventory/web/images`.
 4. Add these items to `ox_inventory/data/items.lua`:
@@ -57,6 +62,8 @@ ensure inkrack
 
 ## Usage
 
+### First printer
+
 Give yourself what you need with the ox_inventory command, where `1` is your player id:
 
 ```
@@ -66,11 +73,11 @@ Give yourself what you need with the ox_inventory command, where `1` is your pla
 /giveitem 1 printer_paper 5
 ```
 
-The resource does not hand out the items: the server decides where players find the printer, the paper, the ink and the coolant. To sell them, add them to a shop in `ox_inventory/data/shops.lua`.
-
 1. Use the printer in your inventory, aim at a flat spot, turn it with the scroll wheel and press `E`.
 2. Target the printer to open its panel, then load paper and ink. A new printer is empty and does not start without both.
 3. Target it again to take the cash, cool it or smash it.
+
+### Actions
 
 | Action | Who can do it | Cost |
 |---|---|---|
@@ -82,9 +89,15 @@ The resource does not hand out the items: the server decides where players find 
 | Pick it up | Owner, once the tray is empty | None |
 | Smash it | Anyone nearby | Eight seconds |
 
+### Rates
+
 With the default settings, a printer earns 40 per minute, explodes after 25 minutes without cooling, uses a paper roll in 31 minutes and a cartridge in 40 minutes. It stops without paper or ink. Its paper, ink, heat and upgrades stay on the item when you pick it up.
 
 A printer only runs while its owner is connected. Printers and their content are saved every minute and when the resource stops.
+
+### Where players find the items
+
+The resource does not hand out the items and creates no pickup point: each server decides where players find the printer, the paper, the ink and the coolant. To sell them, add them to a shop in `ox_inventory/data/shops.lua`.
 
 ## Configuration
 
