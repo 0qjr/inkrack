@@ -4,7 +4,9 @@ Une imprimante à billets pour FiveM qui produit de l'argent sale, chauffe, s'am
 
 [English version](README.md)
 
-![Rendu animé de l'imprimante : la feuille de billets défile sur les rouleaux et tombe dans le bac](docs/printer.gif)
+[![Rendu animé de l'imprimante : la feuille de billets défile sur les rouleaux et tombe dans le bac](docs/printer.gif)](docs/printer.mp4)
+
+[Voir la vidéo de 13 secondes](docs/printer.mp4) : une imprimante nue reçoit son papier, puis son encre, et se met à imprimer.
 
 L'imprimante est un objet que l'on pose au sol. Il lui faut du papier et de l'encre pour tourner, elle chauffe en imprimant, et elle explose avec l'argent dedans si personne ne la refroidit.
 
@@ -13,9 +15,17 @@ L'imprimante est un objet que l'on pose au sol. Il lui faut du papier et de l'en
 * **Pièces mobiles.** La feuille de billets, les rouleaux et le ventilateur suivent la vitesse d'impression, et la pile du bac monte avec l'argent.
 * **Du risque.** Une imprimante qui tourne fait du bruit. Les autres joueurs peuvent la trouver, la vider ou la détruire.
 
-| Imprimante neuve, sans papier ni encre | Menu |
+| Neuve, sans papier ni encre | En marche |
 |---|---|
-| ![Imprimante nue avec un axe vide et un écran gris](docs/printer-empty.png) | ![Menu avec l'argent, les niveaux de papier, d'encre et de chaleur, et les améliorations](docs/panel.fr.png) |
+| ![Imprimante nue avec un axe vide et un écran gris](docs/printer-new.webp) | ![Imprimante en marche avec un écran bleu et des billets dans le bac](docs/printer-running.webp) |
+
+| Feuille de billets | En chauffe |
+|---|---|
+| ![Vue rapprochée de la feuille de billets qui entre dans la coupe](docs/printer-sheet.webp) | ![Vue rapprochée de l'écran, orange car l'imprimante chauffe](docs/printer-hot.webp) |
+
+Ces images et la vidéo sont des rendus des modèles fournis dans `stream`. Voici le menu :
+
+![Menu avec l'argent, les niveaux de papier, d'encre et de chaleur, et les améliorations](docs/panel.fr.png)
 
 ## Installation
 

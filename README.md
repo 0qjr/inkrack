@@ -4,7 +4,9 @@ A FiveM money printer that prints dirty cash, heats up, can be upgraded, robbed 
 
 [Version française](README.fr.md)
 
-![Animated render of the printer: the sheet of notes runs over the rollers and falls into the tray](docs/printer.gif)
+[![Animated render of the printer: the sheet of notes runs over the rollers and falls into the tray](docs/printer.gif)](docs/printer.mp4)
+
+[Watch the 13 second video](docs/printer.mp4): a bare printer gets its paper, then its ink, and starts printing.
 
 A printer is an item you place on the ground. It needs paper and ink to run, heats up while it prints, and explodes with the money inside if nobody cools it.
 
@@ -13,9 +15,17 @@ A printer is an item you place on the ground. It needs paper and ink to run, hea
 * **Moving parts.** The sheet of notes, the rollers and the fan follow the printing speed, and the stack in the tray grows with the cash.
 * **Risk.** A running printer makes noise. Other players can find it, empty it or destroy it.
 
-| New printer, without paper or ink | Menu |
+| New, without paper or ink | Printing |
 |---|---|
-| ![Bare printer with an empty spindle and a grey screen](docs/printer-empty.png) | ![Menu with the cash, the paper, ink and heat levels and the upgrades](docs/panel.en.png) |
+| ![Bare printer with an empty spindle and a grey screen](docs/printer-new.webp) | ![Printer running with a blue screen and notes in the tray](docs/printer-running.webp) |
+
+| Sheet of notes | Running hot |
+|---|---|
+| ![Close view of the sheet of notes going into the cutter](docs/printer-sheet.webp) | ![Close view of the screen, orange because the printer is hot](docs/printer-hot.webp) |
+
+These images and the video are renders of the model files included in `stream`. This is the menu:
+
+![Menu with the cash, the paper, ink and heat levels and the upgrades](docs/panel.en.png)
 
 ## Installation
 
