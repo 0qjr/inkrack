@@ -6,7 +6,7 @@ Une imprimante à billets pour FiveM qui produit de l'argent sale, chauffe, s'am
 
 ![Rendu du modèle de l'imprimante, avec son écran et sa feuille de billets](docs/printer.png)
 
-![La même imprimante sans papier : l'axe est vide et les rouleaux sont nus](docs/printer-empty.png)
+![La même imprimante neuve, sans papier ni encre](docs/printer-empty.png)
 
 ![Panneau de l'imprimante avec l'argent, le papier, l'encre, la chaleur et les améliorations](docs/panel.fr.png)
 
@@ -66,10 +66,11 @@ Donnez vous le nécessaire avec la commande d'ox_inventory, où `1` est votre id
 /giveitem 1 printer_paper 5
 ```
 
-Pour les vendre, ajoutez les objets à un magasin dans `ox_inventory/data/shops.lua`.
+La ressource ne distribue pas les objets : c'est au serveur de choisir où les joueurs trouvent l'imprimante, le papier, l'encre et le liquide. Pour les vendre, ajoutez les à un magasin dans `ox_inventory/data/shops.lua`.
 
 1. Utilisez l'imprimante depuis l'inventaire, visez un endroit plat, tournez la avec la molette et appuyez sur `E`.
-2. Ciblez l'imprimante pour ouvrir son panneau ou pour la détruire.
+2. Ciblez l'imprimante pour ouvrir son panneau, puis mettez du papier et de l'encre. Une imprimante neuve est vide et ne démarre pas sans les deux.
+3. Ciblez la de nouveau pour prendre l'argent, la refroidir ou la détruire.
 
 | Action | Qui peut la faire | Coût |
 |---|---|---|
@@ -81,7 +82,7 @@ Pour les vendre, ajoutez les objets à un magasin dans `ox_inventory/data/shops.
 | Ranger | Propriétaire, une fois le bac vide | Aucun |
 | Détruire | Toute personne proche | Huit secondes |
 
-Avec les réglages par défaut, une imprimante neuve rapporte 40 par minute, explose après 25 minutes sans refroidissement, vide un rouleau de papier en 31 minutes et une cartouche en 40 minutes. Sans papier ou sans encre, elle s'arrête. Le papier, l'encre, la chaleur et les améliorations restent sur l'objet quand on la range.
+Avec les réglages par défaut, une imprimante rapporte 40 par minute, explose après 25 minutes sans refroidissement, vide un rouleau de papier en 31 minutes et une cartouche en 40 minutes. Sans papier ou sans encre, elle s'arrête. Le papier, l'encre, la chaleur et les améliorations restent sur l'objet quand on la range.
 
 Une imprimante ne tourne que si son propriétaire est connecté. Les imprimantes et leur contenu sont enregistrés chaque minute et à l'arrêt de la ressource.
 
@@ -117,7 +118,7 @@ Les calculs et le fichier du serveur s'exécutent hors du jeu avec Lua 5.4 :
 
 ```
 $ lua5.4 tests/run.lua
-54 passed, 0 failed
+55 passed, 0 failed
 ```
 
 ## Limites connues

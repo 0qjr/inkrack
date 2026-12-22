@@ -6,7 +6,7 @@ A FiveM money printer that prints dirty cash, heats up, can be upgraded, robbed 
 
 ![Render of the printer model with its screen and its sheet of notes](docs/printer.png)
 
-![The same printer without paper: the spindle is empty and the rollers are bare](docs/printer-empty.png)
+![The same printer when new, without paper or ink](docs/printer-empty.png)
 
 ![Printer panel with its cash, paper, ink, heat and upgrades](docs/panel.en.png)
 
@@ -66,10 +66,11 @@ Give yourself what you need with the ox_inventory command, where `1` is your pla
 /giveitem 1 printer_paper 5
 ```
 
-To sell them, add the items to a shop in `ox_inventory/data/shops.lua`.
+The resource does not hand out the items: the server decides where players find the printer, the paper, the ink and the coolant. To sell them, add them to a shop in `ox_inventory/data/shops.lua`.
 
 1. Use the printer in your inventory, aim at a flat spot, turn it with the scroll wheel and press `E`.
-2. Target the printer to open its panel or to smash it.
+2. Target the printer to open its panel, then load paper and ink. A new printer is empty and does not start without both.
+3. Target it again to take the cash, cool it or smash it.
 
 | Action | Who can do it | Cost |
 |---|---|---|
@@ -81,7 +82,7 @@ To sell them, add the items to a shop in `ox_inventory/data/shops.lua`.
 | Pick it up | Owner, once the tray is empty | None |
 | Smash it | Anyone nearby | Eight seconds |
 
-With the default settings, a new printer earns 40 per minute, explodes after 25 minutes without cooling, uses a paper roll in 31 minutes and a cartridge in 40 minutes. It stops without paper or ink. Its paper, ink, heat and upgrades stay on the item when you pick it up.
+With the default settings, a printer earns 40 per minute, explodes after 25 minutes without cooling, uses a paper roll in 31 minutes and a cartridge in 40 minutes. It stops without paper or ink. Its paper, ink, heat and upgrades stay on the item when you pick it up.
 
 A printer only runs while its owner is connected. Printers and their content are saved every minute and when the resource stops.
 
@@ -117,7 +118,7 @@ The calculations and the server file run outside the game with Lua 5.4:
 
 ```
 $ lua5.4 tests/run.lua
-54 passed, 0 failed
+55 passed, 0 failed
 ```
 
 ## Known limits
